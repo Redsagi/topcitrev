@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOPCIT Reviewer Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --navy: #0B1D3A;
+    --navy-mid: #152A50;
+    --teal: #0D9488;
+    --teal-light: #14B8A8;
+    --amber: #F59E0B;
+    --red: #EF4444;
+    --green: #10B981;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+
+    --d1: #3B82F6;
+    --d2: #8B5CF6;
+    --d3: #F97316;
+    --d4: #EF4444;
+    --d5: #10B981;
+    --d6: #EC4899;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #1a3a6e 100%);
+    color: white;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .logo { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--teal-light); }
+  .header-right { display: flex; align-items: center; gap: 16px; }
+  .q-counter { font-size: 13px; color: rgba(255,255,255,0.65); font-weight: 500; }
+  .score-badge {
+    background: rgba(13,148,136,0.25);
+    border: 1px solid rgba(13,148,136,0.5);
+    color: var(--teal-light);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    background: rgba(255,255,255,0.08);
+    height: 4px;
+    width: 100%;
+  }
+  .progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--teal), var(--teal-light));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ── MAIN ── */
+  .main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  /* ── START SCREEN ── */
+  #start-screen {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .start-badge {
+    display: inline-block;
+    background: var(--teal);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .start-title {
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.1;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+  .start-title span { color: var(--teal); }
+  .start-sub {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 40px;
+    line-height: 1.6;
+  }
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+    text-align: left;
+  }
+  .domain-pill {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .domain-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    box-shadow: 0 8px 24px rgba(13,148,136,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(13,148,136,0.45); }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .domain-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    color: white;
+  }
+  .q-num-tag {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .q-type-tag {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .q-context {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: #F8FAFC;
+    border-radius: 10px;
+    border-left: 3px solid var(--border);
+  }
+  .q-context code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: #EEF2FF;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #4338CA;
+  }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: white;
+    font-size: 14.5px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.5;
+    text-align: left;
+  }
+  .opt:hover:not(.disabled) {
+    border-color: var(--teal);
+    background: #F0FDFB;
+  }
+  .opt-letter {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .opt.selected { border-color: var(--teal); background: #F0FDFB; }
+  .opt.selected .opt-letter { background: var(--teal); color: white; }
+
+  .opt.correct  { border-color: var(--green); background: #ECFDF5; }
+  .opt.correct .opt-letter { background: var(--green); color: white; }
+  .opt.wrong    { border-color: var(--red); background: #FEF2F2; }
+  .opt.wrong .opt-letter  { background: var(--red); color: white; }
+  .opt.reveal-correct { border-color: var(--green); background: #ECFDF5; opacity: 0.8; }
+  .opt.reveal-correct .opt-letter { background: var(--green); color: white; }
+  .opt.disabled { cursor: default; }
+
+  /* ── EXPLANATION ── */
+  .explanation {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.65;
+    display: none;
+  }
+  .explanation.correct-exp { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+  .explanation.wrong-exp   { background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+  .explanation strong { font-weight: 700; }
+  .explanation .tip {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(0,0,0,0.08);
+    color: #1E40AF;
+    font-size: 13px;
+  }
+
+  /* ── BOTTOM CONTROLS ── */
+  .card-footer {
+    margin-top: 28px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+  }
+  .btn {
+    padding: 11px 28px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-check {
+    background: var(--navy);
+    color: white;
+  }
+  .btn-check:hover { background: var(--navy-mid); }
+  .btn-check:disabled { background: #CBD5E1; cursor: default; }
+  .btn-next {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    color: white;
+    box-shadow: 0 4px 14px rgba(13,148,136,0.3);
+  }
+  .btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(13,148,136,0.4); }
+  .btn-skip {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .btn-skip:hover { background: var(--bg); }
+
+  /* ── RESULTS ── */
+  #results-screen { animation: slideIn 0.3s ease; }
+  .results-header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+    color: white;
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .trophy { font-size: 52px; margin-bottom: 16px; }
+  .results-score-big {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .results-score-big span { color: var(--teal-light); }
+  .results-label { font-size: 16px; color: rgba(255,255,255,0.7); margin-bottom: 20px; }
+  .results-grade {
+    display: inline-block;
+    padding: 8px 24px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .domain-results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .domain-result-card {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+  }
+  .dr-name { font-size: 12px; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .dr-bar-wrap { height: 6px; background: var(--border); border-radius: 3px; margin-bottom: 6px; overflow: hidden; }
+  .dr-bar { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+  .dr-score { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  .results-actions { display: flex; gap: 12px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+  .btn-review {
+    background: white;
+    color: var(--navy);
+    border: 2px solid var(--navy);
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-restart {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(13,148,136,0.3);
+  }
+
+  /* ── REVIEW MODE ── */
+  .review-item {
+    background: white;
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .review-item.r-correct { border-left: 4px solid var(--green); }
+  .review-item.r-wrong   { border-left: 4px solid var(--red); }
+  .review-item.r-skip    { border-left: 4px solid var(--amber); }
+  .review-q { font-size: 15px; font-weight: 600; color: var(--navy); margin-bottom: 12px; line-height: 1.5; }
+  .review-ans { font-size: 13px; margin-bottom: 4px; }
+  .review-exp { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+  .tag { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; margin-right: 6px; }
+  .tag-correct { background: #ECFDF5; color: #065F46; }
+  .tag-wrong   { background: #FEF2F2; color: #991B1B; }
+  .tag-skip    { background: #FFFBEB; color: #92400E; }
+
+  /* ── HIDDEN ── */
+  .hidden { display: none !important; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .domain-grid { grid-template-columns: 1fr; }
+    .domain-results { grid-template-columns: 1fr; }
+    .q-card { padding: 20px; }
+    .start-title { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">TOP<span>CIT</span> Quiz</div>
+  <div class="header-right">
+    <span class="q-counter" id="header-counter"></span>
+    <span class="score-badge" id="header-score" style="display:none">Score: <span id="live-score">0</span></span>
+  </div>
+</header>
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+<div class="main">
+
+  <!-- START -->
+  <div id="start-screen">
+    <span class="start-badge">Reviewer Quiz</span>
+    <h1 class="start-title">TOPCIT<br><span>Exam Practice</span></h1>
+    <p class="start-sub">49 questions across all 6 official TOPCIT domains.<br>Based on actual exam items. No guesswork — learn as you go.</p>
+    <div class="domain-grid">
+      <div class="domain-pill"><span class="domain-dot" style="background:var(--d1)"></span> Software Development</div>
+      <div class="domain-pill"><span class="domain-dot" style="background:var(--d2)"></span> Understanding & Using Data</div>
+      <div class="domain-pill"><span class="domain-dot" style="background:var(--d3)"></span> System Architecture</div>
+      <div class="domain-pill"><span class="domain-dot" style="background:var(--d4)"></span> Information Security</div>
+      <div class="domain-pill"><span class="domain-dot" style="background:var(--d5)"></span> IT Business & Ethics</div>
+      <div class="domain-pill"><span class="domain-dot" style="background:var(--d6)"></span> Project Management</div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">Start Quiz →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-screen" class="hidden"></div>
+
+  <!-- RESULTS -->
+  <div id="results-screen" class="hidden"></div>
+
+</div>
+
+<script>
+const DOMAIN_COLORS = { 1: '#3B82F6', 2: '#8B5CF6', 3: '#F97316', 4: '#EF4444', 5: '#10B981', 6: '#EC4899' };
+const DOMAIN_NAMES  = { 1: 'Software Dev', 2: 'Data', 3: 'System Arch', 4: 'Info Security', 5: 'IT Business', 6: 'Project Mgmt' };
+
+const QUESTIONS = [
+  // ── DOMAIN 1: SOFTWARE DEVELOPMENT ──────────────────────────────────────
+  {
+    domain: 1, ref: 'Q12',
+    q: 'In Git source code management, what is the term ⓐ that refers to the independent line of development shown surrounding the side commits in the branching diagram?',
+    opts: ['Commit', 'Branch', 'Repository', 'Fork'],
+    ans: 1,
+    exp: '**Branch** is used to carry out each task independently. When a task is completed, a branch can be merged with others (e.g., into master).',
+    tip: 'Think: a branch "branches off" from the main line to work on something independently.'
+  },
+  {
+    domain: 1, ref: 'Q13-1',
+    q: 'What is the name of the search algorithm that works by repeatedly halving the search range — comparing the middle element to the target — as shown in the illustrated search for "12" in {1,3,6,9,12,19,29}?',
+    opts: ['Linear Search', 'Binary Search', 'Depth-First Search', 'Hash Search'],
+    ans: 1,
+    exp: '**Binary Search** repeatedly divides the sorted array in half. Middle element is compared to the target; if target is larger, search right half; if smaller, search left half.',
+    tip: 'Binary = divides in 2 each time.'
+  },
+  {
+    domain: 1, ref: 'Q13-2',
+    q: 'What is the PRECONDITION required to apply Binary Search?',
+    opts: ['The data must be stored in a linked list', 'The data must be SORTED in ascending or descending order', 'The data must have no duplicate values', 'The array size must be a power of 2'],
+    ans: 1,
+    exp: '**The data must be sorted** (ascending or descending) before binary search can be applied. Without sorting, halving the range is meaningless — you can\'t determine which half contains the target.',
+    tip: 'If data is unsorted, use Linear Search instead.'
+  },
+  {
+    domain: 1, ref: 'Q14-1',
+    q: 'The Person and Mind classes are in a **composition** relationship. Which TWO characteristics best describe this relationship? Choose the most accurate option.',
+    opts: [
+      'If the whole (Person) is destroyed, the part (Mind) is also destroyed — AND — the part is created INSIDE the whole.',
+      'The part can exist independently of the whole — AND — the part is passed in from outside.',
+      'The whole and part are loosely connected — AND — the part can be shared among multiple wholes.',
+      'The part has a reference to the whole — AND — the part is created in a separate factory.'
+    ],
+    ans: 0,
+    exp: 'Composition has TWO key traits: (1) **Strong ownership** — if the whole is destroyed, the part is also destroyed. (2) **Internal creation** — the part object is created INSIDE the whole (`this.mind = new Mind()`), not passed in externally.',
+    tip: 'Composition = inseparable. Aggregation = separable (part can exist alone).'
+  },
+  {
+    domain: 1, ref: 'Q15-1',
+    q: 'The "Before Modification" code divides 100 by each element in array {0,1,2,0,4}. What is the CAUSE of the error when this code is executed?',
+    opts: [
+      'ArrayIndexOutOfBoundsException — the loop exceeds the array length',
+      'NullPointerException — the array is null',
+      'ArithmeticException — division by zero when array[i] is 0',
+      'ClassCastException — integer cannot be divided by array element'
+    ],
+    ans: 2,
+    exp: '**ArithmeticException: Division by zero.** When i=0, array[0]=0, and 100/0 causes a runtime crash in Java. Integer division by zero is not allowed and throws this exception.',
+    tip: 'Java allows floating-point division by zero (returns Infinity), but integer division by zero always throws ArithmeticException.'
+  },
+  {
+    domain: 1, ref: 'Q15-2',
+    q: 'To fix the division-by-zero error, what should fill blank ⓐ (the logical condition to skip zero values)?',
+    opts: [
+      'if (array[i] == 0)',
+      'if (array[i] != 0)',
+      'if (number > 0)',
+      'if (i != 0)'
+    ],
+    ans: 1,
+    exp: 'Blank ⓐ = **if (array[i] != 0)** — only perform the division when the divisor is not zero. This skips the 0 values in the array and prevents the crash.',
+    tip: 'We SKIP division when array[i] IS zero, so we PROCEED when array[i] is NOT zero: != 0.'
+  },
+  {
+    domain: 1, ref: 'Q15-3',
+    q: 'To prevent the runtime crash WITHOUT using if/switch statements and WITHOUT changing the array, what alternative solution should be used?',
+    opts: [
+      'Use a while loop instead of a for loop',
+      'Wrap the division in a try-catch block to catch ArithmeticException',
+      'Change the array type from int[] to double[]',
+      'Use a ternary operator (?:) to check the value'
+    ],
+    ans: 1,
+    exp: '**try-catch** is the correct approach. Wrap the `System.out.print(number / array[i])` in a try block and catch `ArithmeticException`. The program continues to the next iteration instead of crashing.',
+    tip: 'The question says no if/switch — try-catch is the standard Java exception handling mechanism.'
+  },
+  {
+    domain: 1, ref: 'Q16-1',
+    q: 'A printer must be shared by several staff but only ONE instance can exist at a time. It is accessed via getInstance() and cannot be instantiated with "new" externally. What design pattern is this?',
+    opts: ['Factory Pattern', 'Observer Pattern', 'Singleton Pattern', 'Decorator Pattern'],
+    ans: 2,
+    exp: '**Singleton Pattern** ensures only ONE instance of a class exists throughout the program. getInstance() checks if an instance exists before creating one. The constructor is private to prevent external instantiation.',
+    tip: 'Single = one. Singleton = only one instance allowed.'
+  },
+  {
+    domain: 1, ref: 'Q16-2',
+    q: 'In the Singleton Printer class code, what should fill ⓐ and ⓑ?\n`private ⓐ Printer printer = null;`\n`ⓑ Printer() { }`',
+    opts: [
+      'ⓐ = static, ⓑ = private',
+      'ⓐ = final, ⓑ = public',
+      'ⓐ = abstract, ⓑ = protected',
+      'ⓐ = volatile, ⓑ = private'
+    ],
+    ans: 0,
+    exp: '**ⓐ = static** (the instance must belong to the class, not an object) and **ⓑ = private** (the constructor must be private so no external class can call `new Printer()`). Only getInstance() controls instantiation.',
+    tip: 'Static = class-level. Private constructor = only the class itself can instantiate.'
+  },
+  {
+    domain: 1, ref: 'Q17-1',
+    q: 'The "Before Modification" code has a calculator method doing multiple things (checking blanks, splitting, summing) in one big method. It was split into smaller focused methods. What refactoring technique was applied?',
+    opts: ['Extract Method', 'Inline Method', 'Move Method', 'Replace Conditional with Polymorphism'],
+    ans: 0,
+    exp: '**Extract Method** refactoring takes code from a large method and places it into new, smaller, named methods (checkBlank, execSum). This improves readability and reusability.',
+    tip: 'You\'re EXTRACTing code out of a large method into smaller ones.'
+  },
+  {
+    domain: 1, ref: 'Q17-2a',
+    q: 'In the refactored calculator(), what should fill blank ⓐ?\n`String[] vals = text.split(",");`\n`ⓐ`\n`return result;`',
+    opts: [
+      'result = execSum(vals);',
+      'result += Integer.parseInt(vals[0]);',
+      'for (int i=0;i<vals.length;i++) result += Integer.parseInt(vals[i]);',
+      'sum = execSum(vals);'
+    ],
+    ans: 0,
+    exp: 'Blank ⓐ = **result = execSum(vals);** The refactored code delegates the summation to the execSum() helper method, passing the array of strings, and stores the returned sum in result.',
+    tip: 'The whole point of refactoring was to call execSum() here instead of inline-looping.'
+  },
+  {
+    domain: 1, ref: 'Q17-2b',
+    q: 'In execSum(), what should fill blank ⓑ inside the for loop?\n`for (int i=0; i<vals.length; i++) { ⓑ }`',
+    opts: [
+      'return Integer.parseInt(vals[i]);',
+      'sum += Integer.parseInt(vals[i]);',
+      'sum = vals[i];',
+      'result += vals[i];'
+    ],
+    ans: 1,
+    exp: 'Blank ⓑ = **sum += Integer.parseInt(vals[i]);** Each string element is parsed to an integer and added to the running sum. This mirrors the original loop logic from "Before Modification."',
+    tip: 'parseInt converts a String like "5" to the integer 5. += accumulates the total.'
+  },
+  {
+    domain: 1, ref: 'Q17-2c',
+    q: 'In checkBlank(), what should fill blank ⓒ?\n`if (text == null || text.isEmpty()) { ⓒ }`\n`return isNull;`',
+    opts: [
+      'return true;',
+      'isNull = false;',
+      'isNull = true;',
+      'throw new Exception();'
+    ],
+    ans: 2,
+    exp: 'Blank ⓒ = **isNull = true;** When the text IS null or empty, we set the flag to true. The method then returns isNull (true), signaling to the caller to return 0.',
+    tip: 'isNull starts false. We set it true ONLY if the condition (null or empty) is met.'
+  },
+  {
+    domain: 1, ref: 'Q1',
+    q: 'What is the Cyclomatic Complexity (McCabe) of this Java code?\n`if (period < 2) { if (period < 1) return 0.02; else return 0.025; } else { return 0.035; }`',
+    opts: ['① 1', '② 2', '③ 3', '④ 4'],
+    ans: 2,
+    exp: 'Cyclomatic Complexity = number of decision points + 1. There are **2 if-statements** (2 decisions), so complexity = 2 + 1 = **3**. Answer: ③',
+    tip: 'Count every if, else-if, for, while, case — each is one decision point. Then add 1.'
+  },
+  {
+    domain: 1, ref: 'Q2',
+    q: 'Company A\'s web app only works in Internet Explorer. Microsoft is ending IE support. They plan to make the app work in Edge and Chrome. What type of software maintenance is this?',
+    opts: ['① Scheduled Maintenance', '② Corrective Maintenance', '③ Perfective Maintenance', '④ Adaptive Maintenance'],
+    ans: 3,
+    exp: '**Adaptive Maintenance** modifies software to work in a changed environment (new OS, browser, hardware). Here, the environment changed (IE → Edge/Chrome), so the software must adapt.',
+    tip: 'Adaptive = adapting to environment changes. Corrective = fixing bugs. Perfective = adding user-requested features.'
+  },
+  {
+    domain: 1, ref: 'Q3',
+    q: 'The sort code finds the MAX element each pass and swaps it to the end (descending selection sort). Data: some array of 10 elements. After the first pass (i==0), what is printed at `System.out.print(data[9])`?',
+    context: 'The sort places the largest element at the last position (index 9) after the first pass. The original unsorted array contains values including 71 as the maximum.',
+    opts: ['① 3', '② 12', '③ 30', '④ 71'],
+    ans: 3,
+    exp: 'After the first pass of the selection sort, the **maximum element (71)** is swapped to `data[9]` (last position). So printing `data[9]` after i==0 outputs **71**.',
+    tip: 'Selection sort (max version): each pass places the largest remaining element at the end.'
+  },
+  {
+    domain: 1, ref: 'Q4',
+    q: 'Refers to automation/semi-automation to enhance productivity and consistency in tasks like requirements management, modeling, configuration management, and change management in the SDLC. What software engineering element is this?',
+    opts: ['① Tools', '② Methods', '③ People', '④ Procedures'],
+    ans: 0,
+    exp: '**Tools** refers to software/hardware used to automate or semi-automate development tasks throughout the SDLC (e.g., CASE tools, version control systems, bug trackers).',
+    tip: 'Methods = techniques/approaches. Tools = the software that helps automate work.'
+  },
+  {
+    domain: 1, ref: 'Q5',
+    q: 'A functional requirement shows "batch register customer information (for administrators)". Which statement about this requirement is NOT correct?',
+    opts: [
+      '① Requirement sources are related to stakeholders.',
+      '② All users can batch register customer information.',
+      '③ Two types of customer reports are created through customer information management.',
+      '④ When requirements change, related order functions must be validated.'
+    ],
+    ans: 1,
+    exp: '**Statement ② is wrong.** The requirement says batch registration is "for administrators" only — not all users. This is a clear access restriction that statement ② ignores.',
+    tip: 'Read the fine print: "(for administrators)" limits who can use this function.'
+  },
+  {
+    domain: 1, ref: 'Q6',
+    q: 'Easy to manage via centralized data. All subsystems can share data. Effective for large data volumes, easy to add/delete components. What software architecture type is this?',
+    opts: ['① Layered structure', '② Model-View-Controller structure', '③ Repository structure', '④ Client-Server structure'],
+    ans: 2,
+    exp: '**Repository structure** centralizes all data in a shared repository (database) that all subsystems access. This makes it easy to manage, add components, and handle large volumes of data.',
+    tip: 'Repository = central data store all subsystems read/write to.'
+  },
+  {
+    domain: 1, ref: 'Q7',
+    q: 'Calculator (add/subtract/multiply/divide) was combined with Watch (setTime/displayTime/setAlarm) to create NewCalculator. Which OOP design principle is violated?',
+    opts: ['① SRP (Single Responsibility Principle)', '② LSP (Liskov Substitution Principle)', '③ ISP (Interface Segregation Principle)', '④ DIP (Dependency Inversion Principle)'],
+    ans: 0,
+    exp: '**SRP (Single Responsibility Principle)** states a class should have only ONE reason to change. NewCalculator has TWO responsibilities: calculations AND timekeeping — which violates SRP.',
+    tip: 'SRP: one class, one job. Merging Calculator + Watch = two jobs = SRP violation.'
+  },
+  {
+    domain: 1, ref: 'Q8',
+    q: 'Which statement is NOT appropriate to the design principle of UI/UX?',
+    opts: [
+      '① UI/UX design must be user-centric.',
+      '② UI/UX must provide feedback when user actions cause errors.',
+      '③ UI/UX must be designed to prevent input errors.',
+      '④ UI/UX interface standards must be created during the testing phase for consistency.'
+    ],
+    ans: 3,
+    exp: '**Statement ④ is wrong.** Interface standards (consistency guidelines, style guides) must be established during the **design phase**, NOT the testing phase. Setting standards during testing is too late to apply them consistently.',
+    tip: 'Design decisions must be made early (design phase), not discovered late (testing phase).'
+  },
+  {
+    domain: 1, ref: 'Q9',
+    q: 'Fee() calls printFee(true). printFee() receives a boolean parameter and uses it to decide which fee to print. What is the coupling type between Fee() and printFee()?',
+    opts: ['① Common Coupling', '② Stamp Coupling', '③ Data Coupling', '④ Control Coupling'],
+    ans: 3,
+    exp: '**Control Coupling** occurs when one module passes a control flag (like a boolean) that determines the internal behavior/flow of the called module. Here, `true` controls which branch executes in printFee().',
+    tip: 'Control coupling = passing a flag/switch that controls what the other function does.'
+  },
+  {
+    domain: 1, ref: 'Q10',
+    q: 'In MSA, component ⓐ (IP: 10.1.x.1) serves as a single entry point that routes user requests to Service A, B, or C based on content. What is ⓐ?',
+    opts: ['① API Gateway', '② Circuit Breaker', '③ Message Queue', '④ Polyglot'],
+    ans: 0,
+    exp: '**API Gateway** acts as the single entry point for all client requests, routing them to the appropriate microservice. It unifies multiple service endpoints into one access point.',
+    tip: 'Gateway = single door into many rooms (services).'
+  },
+  {
+    domain: 1, ref: 'Q11',
+    q: '`var json_obj = JSON. ⓐ (response_json)` — this converts a JSON string into a JavaScript object to access properties like json_obj.name. What is ⓐ?',
+    opts: ['stringify', 'parse', 'convert', 'deserialize'],
+    ans: 1,
+    exp: '**JSON.parse()** converts a JSON-formatted string into a JavaScript object. The opposite, JSON.stringify(), converts an object back into a JSON string.',
+    tip: 'parse = string → object. stringify = object → string.'
+  },
+
+  // ── DOMAIN 2: UNDERSTANDING AND USING DATA ──────────────────────────────
+  {
+    domain: 2, ref: 'Q24-1',
+    q: 'A tuple ("C", "Section Manager Jones", 3) is added to Employee table. Department ID = 3 does not exist in the Department table. Why does this fail?',
+    opts: [
+      'Primary key violation — Employee ID "C" already exists',
+      'Referential integrity violation — Department ID 3 does not exist in the referenced Department table',
+      'NOT NULL violation — Employee Name cannot be null',
+      'Data type mismatch — Department ID should be varchar'
+    ],
+    ans: 1,
+    exp: '**Referential integrity** (foreign key constraint) is violated. The Employee.DepartmentID column references Department.DepartmentID. Since no Department with ID=3 exists, inserting a row that references it is rejected.',
+    tip: 'Foreign key = child table cannot reference a parent row that doesn\'t exist.'
+  },
+  {
+    domain: 2, ref: 'Q26-1',
+    q: 'Fill in ⓐ and ⓑ: `INSERT ⓐ Department (DepartmentCode, DepartmentName, ManagerID) ⓑ` to insert DeptCode=271, DeptName="IT Team", ManagerID="200".',
+    opts: [
+      'ⓐ = INTO, ⓑ = VALUES (271, "IT Team", "200")',
+      'ⓐ = FROM, ⓑ = SET (271, "IT Team", "200")',
+      'ⓐ = INTO, ⓑ = SET DepartmentCode=271',
+      'ⓐ = TABLE, ⓑ = VALUES (271, "IT Team", "200")'
+    ],
+    ans: 0,
+    exp: 'The complete SQL: **INSERT INTO Department (DepartmentCode, DepartmentName, ManagerID) VALUES (271, \'IT Team\', \'200\');**\nINTO specifies the table; VALUES lists the corresponding data.',
+    tip: 'INSERT INTO TableName (cols) VALUES (vals); — always this structure.'
+  },
+  {
+    domain: 2, ref: 'Q26-2',
+    q: 'Write the UPDATE statement that changes the ManagerID to 400 for the row where DepartmentName = "IT Team" in the Department table.',
+    opts: [
+      'UPDATE Department SET ManagerID = 400 WHERE DepartmentName = "IT Team";',
+      'UPDATE Department WHERE DepartmentName = "IT Team" SET ManagerID = 400;',
+      'ALTER Department SET ManagerID = 400 WHERE DepartmentName = "IT Team";',
+      'MODIFY Department SET ManagerID = 400 WHERE DepartmentName = "IT Team";'
+    ],
+    ans: 0,
+    exp: '**UPDATE Department SET ManagerID = 400 WHERE DepartmentName = \'IT Team\';**\nStructure: UPDATE table SET column=value WHERE condition.',
+    tip: 'UPDATE → SET → WHERE. Never forget WHERE or you\'ll update ALL rows!'
+  },
+  {
+    domain: 2, ref: 'Q25-1',
+    q: 'For a course registration system (students, subjects, enrollment with credits), what are the three entities that can be derived?',
+    opts: [
+      'STUDENT, SUBJECT, PROFESSOR',
+      'STUDENT, SUBJECT, ENROLLMENT',
+      'COURSE, STUDENT, GRADE',
+      'MEMBER, MODULE, REGISTRATION'
+    ],
+    ans: 1,
+    exp: '**STUDENT** (student number, name, contact), **SUBJECT** (subject ID, title), and **ENROLLMENT** (the M:N relationship entity that holds Credit, linking students to subjects).',
+    tip: 'When M:N exists (student↔subject), you always need a bridge/associative entity.'
+  },
+  {
+    domain: 2, ref: 'Q18',
+    q: 'Bank A analyzes relationships between accounts using transaction data (deposit/withdrawal) to detect phishing. It uses graph nodes (accounts) and edges (transactions). What Big Data technique is this?',
+    opts: ['① Random Forest Analysis', '② Social Network Analysis', '③ Association Analysis', '④ Decision Tree Analysis'],
+    ans: 1,
+    exp: '**Social Network Analysis (SNA)** analyzes relationships between entities using graph structures (nodes and edges). Here, accounts are nodes and transactions are edges — perfect for detecting unusual patterns.',
+    tip: 'Nodes + Edges + Relationship analysis = Social Network Analysis.'
+  },
+  {
+    domain: 2, ref: 'Q19',
+    q: 'Which of the following is NOT a role of the Data Architect (DA)?',
+    opts: [
+      '① Establishes company-wide data standards.',
+      '② Carries out conceptual and logical modeling.',
+      '③ Establishes the life cycle management system of data.',
+      '④ Back up and restore databases.'
+    ],
+    ans: 3,
+    exp: '**Backup and restore is a DBA (Database Administrator) role**, not a Data Architect. The DA focuses on data strategy, standards, modeling, and governance — not day-to-day operational tasks.',
+    tip: 'DA = architect/planner. DBA = operator/maintainer.'
+  },
+  {
+    domain: 2, ref: 'Q20',
+    q: 'A table covering January–June data (1 physical table, 1 logical table) is restructured into 6 physical tables (one per month), still appearing as 1 logical table. What table type is this "After Modification"?',
+    opts: ['① Distributed Hash Table', '② External Table', '③ Temporary Table', '④ Partitioned Table'],
+    ans: 3,
+    exp: '**Partitioned Table** splits one logical table into multiple physical partitions (here, by month). The user/app sees one table, but data is physically stored in separate partitions for performance.',
+    tip: 'Partitioned = logically 1, physically many. Often split by date, region, or range.'
+  },
+  {
+    domain: 2, ref: 'Q21',
+    q: 'A City record can only be deleted if its CityID does NOT exist in CityLocation. What should fill ⓐ in `FOREIGN KEY (CityID) REFERENCES City(CityID) ON DELETE ⓐ`?',
+    opts: ['① CASCADE', '② DEFAULT', '③ NULL', '④ RESTRICT'],
+    ans: 3,
+    exp: '**RESTRICT** prevents deletion of a parent row if child rows referencing it exist. Since CityLocation references City.CityID, deleting a City that is still referenced should be blocked.',
+    tip: 'RESTRICT = block deletion. CASCADE = delete children too. SET NULL = set FK to null.'
+  },
+  {
+    domain: 2, ref: 'Q22',
+    q: 'Which statement best describes the Rule-Based Optimizer (RBO)?',
+    opts: [
+      '① Evaluates access paths based on cost calculations.',
+      '② Evaluates access paths based on quantity of data.',
+      '③ Evaluates access paths based on statistics like row counts.',
+      '④ Refers to pre-determined priority rules such as index existence and operation type.'
+    ],
+    ans: 3,
+    exp: '**RBO uses pre-defined priority rules** (e.g., if an index exists, prefer indexed access). It does NOT use real-time statistics or cost calculations — that\'s the Cost-Based Optimizer (CBO).',
+    tip: 'RBO = rules/priority table. CBO = statistics/cost analysis.'
+  },
+  {
+    domain: 2, ref: 'Short-Answer-Data',
+    q: 'In ANSI SPARC Three-Schema Architecture, what is the characteristic (ⓐ) that allows External, Conceptual, and Internal schemas to exist without interfering with each other?',
+    opts: ['Data Integrity', 'Data Independence', 'Data Normalization', 'Data Abstraction'],
+    ans: 1,
+    exp: '**Data Independence** means changes in one schema level do not affect the others. Logical independence = external↔conceptual. Physical independence = conceptual↔internal.',
+    tip: 'Independence = changes in one layer don\'t break the others.'
+  },
+
+  // ── DOMAIN 3: SYSTEM ARCHITECTURE ───────────────────────────────────────
+  {
+    domain: 3, ref: 'Q27',
+    q: 'Which statement about the MQTT protocol is NOT appropriate?',
+    opts: [
+      '① Topology can be N:M (many-to-many).',
+      '② Typical brokers include RabbitMQ and ActiveMQ.',
+      '③ Uses GET, PUT, POST, and DELETE commands like REST.',
+      '④ Multiple publishing endpoints record event information in a message queue.'
+    ],
+    ans: 2,
+    exp: '**Statement ③ is wrong.** GET/PUT/POST/DELETE are HTTP/REST commands. MQTT is a **publish/subscribe** protocol using topics — it does NOT use HTTP methods.',
+    tip: 'MQTT = publish/subscribe via broker. REST = HTTP verbs (GET/POST/PUT/DELETE).'
+  },
+  {
+    domain: 3, ref: 'Q28',
+    q: 'Which statement about UDP (User Datagram Protocol) is NOT appropriate?',
+    opts: [
+      '① UDP is suitable for video playback because it provides Best Effort Service.',
+      '② UDP guarantees the reliability of data transmission at the Transport layer.',
+      '③ UDP provides connectionless service — no connection setup needed.',
+      '④ Flow control and error control must be implemented in the Application layer when needed.'
+    ],
+    ans: 1,
+    exp: '**Statement ② is wrong.** UDP does NOT guarantee reliability — that\'s TCP. UDP is "best effort": packets may be lost, reordered, or duplicated. It\'s fast but unreliable by design.',
+    tip: 'UDP = fast, unreliable. TCP = slow, reliable. Video streaming can tolerate dropped frames; file transfers cannot.'
+  },
+  {
+    domain: 3, ref: 'Q29',
+    q: 'Which statement is NOT an appropriate explanation about virtual memory concepts?',
+    opts: [
+      '① Thrashing: CPU usage drops because time spent on page replacement exceeds processing time.',
+      '② Working Set: A set of pages frequently referenced over a recent period to execute processes.',
+      '③ Locality: Processes intensively reference a small set of pages during execution.',
+      '④ Paging: Decomposes tasks stored in virtual memory into fixed-size logical units called Pages.'
+    ],
+    ans: 3,
+    exp: '**Statement ④ is imprecise.** Paging decomposes the **virtual address space / process memory** (not "tasks to be processed") into fixed-size pages. The correct definition: paging divides the logical/virtual address space into equal fixed-size pages.',
+    tip: 'Paging divides ADDRESS SPACE into pages, not "tasks." Segmentation divides by logical segments.'
+  },
+  {
+    domain: 3, ref: 'Q30',
+    q: 'Company A needs: RTO=2 hours, RPO=1 hour. What backup cycle should be chosen to comply with the BCP?',
+    opts: ['① 30 minutes', '② 1 hour', '③ 1 hour 30 minutes', '④ 2 hours'],
+    ans: 1,
+    exp: '**RPO = 1 hour** means the maximum acceptable data loss is 1 hour. The backup cycle must be **≤ RPO** to ensure data loss never exceeds 1 hour. Therefore, backup every **1 hour**.',
+    tip: 'Backup cycle ≤ RPO. If RPO=1hr, back up every 1hr or less. RTO tells you recovery time, not backup frequency.'
+  },
+  {
+    domain: 3, ref: 'Q31',
+    q: 'Two servers each run an active service and a standby service. If one server fails, the other takes over BOTH services (each server must have capacity for 2 services). What HA configuration is this?',
+    opts: ['① Concurrent Access', '② Mutual Takeover', '③ Watchdog Timer', '④ Hot Standby'],
+    ans: 1,
+    exp: '**Mutual Takeover**: each server actively runs one service but is ready to take over the other\'s service on failure. Both servers maintain reserve capacity for the extra load during failover.',
+    tip: 'Mutual = both servers are active AND each can take over the other. Hot Standby = one server is idle/passive.'
+  },
+  {
+    domain: 3, ref: 'Q32',
+    q: 'Error control using Forward Error Correction (FEC), Backward Error Correction (BEC), and Hybrid-ARQ (H-ARQ) is carried out at which OSI layer?',
+    opts: ['Application Layer (Layer 7)', 'Transport Layer (Layer 4)', 'Data Link Layer (Layer 2)', 'Physical Layer (Layer 1)'],
+    ans: 2,
+    exp: '**Data Link Layer (Layer 2)** handles error detection and correction (FEC, BEC, ARQ) on a hop-by-hop basis between directly connected nodes. Physical layer transmits raw bits; Data Link adds framing and error control.',
+    tip: 'Data Link = error control between adjacent nodes. Transport (TCP) handles end-to-end reliability.'
+  },
+  {
+    domain: 3, ref: 'Q33',
+    q: 'Fill in ⓐ: In a quantum computer, the basic unit of computation is the ________, which can simultaneously represent 0 and 1 (superposition).',
+    opts: ['Transistor', 'Bit', 'Qubit', 'Register'],
+    ans: 2,
+    exp: '**Qubit (Quantum Bit)** is the basic unit of quantum computing. Unlike classical bits (0 OR 1), a qubit can exist in a superposition of 0 AND 1 simultaneously, enabling parallel computation.',
+    tip: 'Classical bit: 0 or 1. Qubit: 0 AND 1 at the same time (superposition).'
+  },
+  {
+    domain: 3, ref: 'Q34-1',
+    q: 'Non-preemptive scheduling that dispatches the process with the SHORTEST expected execution time first among all waiting processes. What algorithm is this?',
+    opts: ['Round Robin (RR)', 'First Come First Served (FCFS)', 'Shortest Job First (SJF)', 'Priority Scheduling'],
+    ans: 2,
+    exp: '**SJF (Shortest Job First)**: selects the process with the shortest CPU burst time from the ready queue. Non-preemptive means once a process starts, it runs to completion without interruption.',
+    tip: 'SJF = shortest burst goes first. FCFS = whoever arrives first goes first.'
+  },
+  {
+    domain: 3, ref: 'Q34-2',
+    q: 'Using SJF with processes A(6), B(3), C(1), D(4) all arriving simultaneously — what is the correct execution sequence?',
+    opts: ['A-B-C-D', 'C-B-D-A', 'C-D-B-A', 'B-C-D-A'],
+    ans: 1,
+    exp: '**C(1) → B(3) → D(4) → A(6)**: SJF orders processes by CPU burst time (shortest first). C has 1 cycle (shortest), then B with 3, then D with 4, finally A with 6.',
+    tip: 'Sort by burst time ascending: 1,3,4,6 → C,B,D,A.'
+  },
+  {
+    domain: 3, ref: 'Q34-3',
+    q: 'What is the CPU occupancy policy of a NON-PREEMPTIVE scheduling algorithm?',
+    opts: [
+      'The CPU can be taken away at any time if a higher priority process arrives.',
+      'Processes are interrupted every fixed time quantum (time slice).',
+      'Once a process starts executing, it runs to completion — the CPU is not taken away mid-execution.',
+      'Processes share the CPU equally in round-robin fashion.'
+    ],
+    ans: 2,
+    exp: '**Non-preemptive**: once a process is dispatched to the CPU, it occupies the CPU until it finishes (or voluntarily releases it via I/O). No other process can interrupt it mid-execution.',
+    tip: 'Non-preemptive = "run to completion." Preemptive = can be interrupted and swapped out.'
+  },
+
+  // ── DOMAIN 4: INFORMATION SECURITY ──────────────────────────────────────
+  {
+    domain: 4, ref: 'Q41',
+    q: 'IPSec mode that: prevents traffic pathway exposure, protects the ENTIRE IP packet including the IP header, and is used between routers over the internet (encrypted section between two routers). What mode is this?',
+    opts: ['Transport Mode', 'Tunnel Mode', 'AH Mode', 'ESP Mode'],
+    ans: 1,
+    exp: '**Tunnel Mode** encrypts the ENTIRE original IP packet (header + payload) and wraps it in a new IP packet. This hides the original source/destination addresses, preventing traffic analysis.',
+    tip: 'Tunnel = new outer packet wraps the whole original. Transport = only encrypts payload, header visible.'
+  },
+  {
+    domain: 4, ref: 'Q42-1',
+    q: 'In Linux file permissions `-rwxrw-r--`, what are areas ⓐ (chars 2-4) and ⓑ (chars 5-7)?',
+    opts: [
+      'ⓐ = Owner permissions, ⓑ = Group permissions',
+      'ⓐ = Group permissions, ⓑ = Owner permissions',
+      'ⓐ = Owner permissions, ⓑ = Others permissions',
+      'ⓐ = Group permissions, ⓑ = Others permissions'
+    ],
+    ans: 0,
+    exp: 'Linux permission format: [file type][owner rwx][group rwx][others rwx]. Chars 2-4 = **Owner** (ⓐ). Chars 5-7 = **Group** (ⓑ). Chars 8-10 = Others.',
+    tip: 'Remember: Owner → Group → Others. 3 chars each.'
+  },
+  {
+    domain: 4, ref: 'Q42-2',
+    q: 'When creating a file, what command sets permissions to `-rwx------` (owner: all, group: none, others: none)?',
+    opts: ['chmod 777 filename', 'chmod 700 filename', 'chmod 644 filename', 'chmod 755 filename'],
+    ans: 1,
+    exp: '**chmod 700**: r=4, w=2, x=1. Owner: 4+2+1=7 (rwx). Group: 0 (---). Others: 0 (---). Result: -rwx------',
+    tip: 'Octal: r=4, w=2, x=1. rwx=7, rw-=6, r--=4, ---=0. chmod [owner][group][others].'
+  },
+  {
+    domain: 4, ref: 'Q42-3',
+    q: 'What command sets the existing file "hello" to permissions `-rwx------`?',
+    opts: ['chmod 700 hello', 'chown 700 hello', 'chmod 777 hello', 'chmod 744 hello'],
+    ans: 0,
+    exp: '**chmod 700 hello** sets Owner=rwx(7), Group=---(0), Others=---(0), giving -rwx------. chmod is the command to CHANGE file MODE (permissions).',
+    tip: 'chmod = change mode. chown = change owner. Same logic as Q42-2, just applied to "hello".'
+  },
+  {
+    domain: 4, ref: 'Q35',
+    q: 'All database connection requests are routed through a DB access control server, which audits and checks policies. Easy to control, supports duplex configuration. What DB access control method is this?',
+    opts: ['① Gateway method', '② Sniffing method', '③ Application method', '④ Agent method'],
+    ans: 0,
+    exp: '**Gateway method**: a separate DB access control server sits between clients and the database, acting as a gateway that all connections must pass through. Centralized control and auditing.',
+    tip: 'Gateway = middleman server intercepts all traffic. Agent = software installed on each client.'
+  },
+  {
+    domain: 4, ref: 'Q36',
+    q: 'Company A\'s website was taken down by a DDoS attack. They installed anti-DDoS equipment to keep the system accessible. Which information security goal was threatened and protected?',
+    opts: ['① Availability', '② Confidentiality', '③ Integrity', '④ Responsibility'],
+    ans: 0,
+    exp: '**Availability**: the website was made inaccessible (unavailable). DDoS attacks availability. Anti-DDoS measures protect availability by ensuring the service remains accessible.',
+    tip: 'CIA: Confidentiality=secrecy, Integrity=accuracy, Availability=accessible. DDoS → Availability.'
+  },
+  {
+    domain: 4, ref: 'Q37',
+    q: 'A technique that lures users to a FAKE website by falsifying/poisoning DNS records to steal personal information. What threat is this?',
+    opts: ['① Network sniffing', '② Denial of Service (DoS)', '③ Pharming', '④ IP spoofing'],
+    ans: 2,
+    exp: '**Pharming** redirects users to a fraudulent website by poisoning DNS entries. Users type the correct URL but are sent to a fake site because DNS returns a false IP address.',
+    tip: 'Pharming = DNS poisoning → fake site. Phishing = fake EMAIL/link to fake site.'
+  },
+  {
+    domain: 4, ref: 'Q38',
+    q: 'Hacking using QR codes to steal personal information or install malware. A user scans a QR code for bank authentication but gets redirected to a fake site and loses money. What threat is this?',
+    opts: ['① Smurfing', '② Smishing', '③ Spear Phishing', '④ Qshing'],
+    ans: 3,
+    exp: '**Qshing** (QR + Phishing): uses malicious QR codes to redirect victims to fake websites or install malware. The QR code appears legitimate but leads to a fraudulent destination.',
+    tip: 'Q = QR code. Qshing = QR code phishing. Smishing = SMS phishing.'
+  },
+  {
+    domain: 4, ref: 'Q39',
+    q: 'Which statement is NOT an appropriate description of security threats in cloud services?',
+    opts: [
+      '① Account hijacking — using illegally obtained credentials from another service.',
+      '② Leaking sensitive info — due to unsafe isolation/separation of cloud infrastructure.',
+      '③ Attack weak points of rapid release — because all cloud services release fast, security response is slow.',
+      '④ Hypervisor attack — malware spread through VMs using the hypervisor to affect other VMs.'
+    ],
+    ans: 2,
+    exp: '**Statement ③ is wrong.** Not ALL cloud services have fast release cycles. The statement over-generalizes. Some services move slowly; saying ALL services have fast releases is inaccurate.',
+    tip: 'The trap is "all services" — sweeping generalizations in security questions are often wrong.'
+  },
+  {
+    domain: 4, ref: 'Q40',
+    q: 'A shopping mall uses asymmetric encryption. In Step 1, the mall sends a key to customers to use for encryption. What type of key is sent?',
+    opts: ['Private Key', 'Public Key', 'Session Key', 'Symmetric Key'],
+    ans: 1,
+    exp: '**Public Key** is sent to customers. In asymmetric encryption: the mall shares its PUBLIC key (anyone can have it) so customers can encrypt data. Only the mall\'s PRIVATE key can decrypt it.',
+    tip: 'Public key = for encrypting (shared openly). Private key = for decrypting (kept secret).'
+  },
+
+  // ── DOMAIN 5: IT BUSINESS & ETHICS ──────────────────────────────────────
+  {
+    domain: 5, ref: 'Q53-1',
+    q: 'What is the name of the document (output of ISMP) used to receive proposals from suppliers in the IT procurement process?',
+    opts: ['SLA (Service Level Agreement)', 'RFP (Request for Proposal)', 'SOW (Statement of Work)', 'MOA (Memorandum of Agreement)'],
+    ans: 1,
+    exp: '**RFP (Request for Proposal)** is the document issued to potential suppliers, describing requirements and asking for their proposed solutions and pricing. It is the key output of the ISMP process.',
+    tip: 'ISMP → RFP → Suppliers respond → Contract → SLA defines quality terms.'
+  },
+  {
+    domain: 5, ref: 'Q53-3',
+    q: 'From the Login Function requirements (ⓐ-ⓕ), which TWO are non-functional requirements?',
+    opts: [
+      'ⓐ (users enter ID/password) and ⓑ (password encryption verification)',
+      'ⓒ (main screen opens after login) and ⓓ (failure screen)',
+      'ⓔ (no simultaneous same-ID login) and ⓕ (first screen must load within 3 seconds)',
+      'ⓐ (users enter ID/password) and ⓔ (no simultaneous same-ID login)'
+    ],
+    ans: 2,
+    exp: '**ⓔ and ⓕ are non-functional**: ⓔ is a security/concurrency constraint, ⓕ is a performance constraint (3-second response time). Non-functional = quality attributes, not specific behaviors.',
+    tip: 'Functional = WHAT the system does. Non-functional = HOW WELL it does it (speed, security, capacity).'
+  },
+  {
+    domain: 5, ref: 'Q43',
+    q: 'Which statement is NOT appropriate about IT outsourcing characteristics?',
+    opts: [
+      '① Possible to reduce costs of the ordering agency.',
+      '② The ordering agency can focus on core business.',
+      '③ Enhances the capacity for human resource development of the ordering agency.',
+      '④ Enables the ordering agency to utilize the expertise of the outsourcing company.'
+    ],
+    ans: 2,
+    exp: '**Statement ③ is wrong.** Outsourcing REDUCES the ordering agency\'s need to develop internal HR/skills — they rely on the vendor instead. Internal capability-building decreases, not increases.',
+    tip: 'Outsourcing = give work to experts outside. You don\'t build the skill yourself.'
+  },
+  {
+    domain: 5, ref: 'Q44',
+    q: 'Personal data: "Olivia Smith 170cm, Liam Johnson 180cm, Sophia Williams 168cm, Daniel Brown 190cm" becomes "Sum 708cm, Average 177cm." What de-identification method is used?',
+    opts: ['① Pseudonymization', '② Aggregation', '③ Data reduction', '④ Data suppression'],
+    ans: 1,
+    exp: '**Aggregation** combines individual records into summary statistics (sum, average, count). Individual identities are hidden since only the aggregate is shown, not individual values.',
+    tip: 'Aggregation = sum/average/count. Pseudonymization = replace name with fake ID.'
+  },
+  {
+    domain: 5, ref: 'Q45',
+    q: 'In the IT business value chain: Group ⓐ = infrastructure, HR, online management. Group ⓑ = e-procurement, logistics, online sales. Item ⓒ = at the margin/arrow endpoint. What are ⓐ, ⓑ, ⓒ?',
+    opts: [
+      '① ⓐ Major activities, ⓑ Support activities, ⓒ Added value',
+      '② ⓐ Support activities, ⓑ Major activities, ⓒ Added value',
+      '③ ⓐ Added value, ⓑ Major activities, ⓒ Support activities',
+      '④ ⓐ Added value, ⓑ Support activities, ⓒ Major activities'
+    ],
+    ans: 1,
+    exp: '**ⓐ = Support activities** (infrastructure, HR, management — they support the main operations). **ⓑ = Major activities** (core operations like procurement, logistics, sales). **ⓒ = Added value** (the margin, at the arrow tip).',
+    tip: 'Porter\'s Value Chain: Support activities underpin the Major (primary) activities, which create added value.'
+  },
+  {
+    domain: 5, ref: 'Q46',
+    q: 'A document that defines scope, items, types, performance measurement methods, and prices of IT services between provider and user — with clear mutual quality standards. What is ⓐ?',
+    opts: ['① CSR (Customer Service Request)', '② ITIL (IT Service Infrastructure Library)', '③ ITSM (IT Service Management)', '④ SLA (Service Level Agreement)'],
+    ans: 3,
+    exp: '**SLA (Service Level Agreement)** is the formal contract defining the quality, scope, and performance standards of IT services. It sets measurable targets (uptime, response time) both parties agree to.',
+    tip: 'SLA = the agreement that says EXACTLY what quality of service you\'ll get and how it\'s measured.'
+  },
+  {
+    domain: 5, ref: 'Q47',
+    q: 'Company A built a DSS costing $2M labor + $2M infrastructure + $1M other = total cost $5M. Net profit after DSS = $1M. What is the ROI?',
+    opts: ['① 5%', '② 15%', '③ 20%', '④ 50%'],
+    ans: 2,
+    exp: '**ROI = (Net Profit / Total Cost) × 100 = (1 / 5) × 100 = 20%**. Total investment = $2M+$2M+$1M = $5M. Net profit = $1M.',
+    tip: 'ROI = Profit ÷ Investment × 100. Here: 1÷5 = 0.2 = 20%.'
+  },
+  {
+    domain: 5, ref: 'Q48',
+    q: 'University A used a virtual world infrastructure service (online, shared) to host a virtual commencement. Participants save cost/time by using a common foundational framework. What IT ecosystem component is ⓐ?',
+    opts: ['① Network', '② Device', '③ Contents', '④ Platform'],
+    ans: 3,
+    exp: '**Platform** is the common foundational infrastructure/framework that others build upon. Cloud platforms, operating systems, and app ecosystems are all platforms that enable others to create services quickly.',
+    tip: 'Platform = base layer others build on. Content = what\'s on the platform. Network = connectivity.'
+  },
+  {
+    domain: 5, ref: 'Q49',
+    q: 'A technical idea using natural laws, applied to high-level invention. Valid 20 years from application date. Applicable to manufacturing/production methods. What industrial property right is this?',
+    opts: ['① Design rights', '② Trademark', '③ Utility model right', '④ Patent right'],
+    ans: 3,
+    exp: '**Patent right** protects inventions using natural laws (new, useful, non-obvious). Valid 20 years from filing. Utility model ("small patent") protects simpler devices with 10-year protection.',
+    tip: 'Patent = 20 years, high-level invention. Trademark = brand name/logo. Design = aesthetic appearance.'
+  },
+  {
+    domain: 5, ref: 'Q50',
+    q: 'Data processed optically/electronically (databases, electronic files) created by public institutions under law, for public benefit — to improve public convenience and create new businesses. What is this data called?',
+    opts: ['Private Data', 'Public Data (Open Government Data)', 'Big Data', 'Metadata'],
+    ans: 1,
+    exp: '**Public Data (Open Government Data / 공공데이터)**: data created and managed by public institutions, made available to the public to promote transparency, innovation, and new business creation.',
+    tip: 'Public institution + open for public use + enables new businesses = Public Data / Open Data.'
+  },
+  {
+    domain: 5, ref: 'Q51',
+    q: 'Fill in ⓐ: "Identify the structure and interrelationship of data to design a data model." What type of Enterprise Architecture is this?',
+    opts: ['Business Architecture', 'Data Architecture', 'Applications Architecture', 'Technology Architecture'],
+    ans: 1,
+    exp: '**Data Architecture** focuses on defining how data is structured, stored, and related. It produces data models (conceptual, logical, physical). The other EA types handle business processes, applications, and technology respectively.',
+    tip: 'Data Architecture = data model design. Remember the 4 EA types: Business, Data, Application, Technology.'
+  },
+  {
+    domain: 5, ref: 'Q52',
+    q: '"Transcendence/abstraction + universe." A virtual world where real-life activities continue through avatars — economic, social, cultural, and political activities take place digitally.',
+    opts: ['Augmented Reality (AR)', 'Virtual Reality (VR)', 'Metaverse', 'Digital Twin'],
+    ans: 2,
+    exp: '**Metaverse** = meta (transcendence) + universe. A persistent virtual world where people\'s avatars live, work, socialize, and conduct economic activities — extending real life into a digital dimension.',
+    tip: 'Meta (beyond) + verse (universe) = Metaverse. Avatar + real-life activities in virtual world = Metaverse.'
+  },
+
+  // ── DOMAIN 6: PROJECT MANAGEMENT ────────────────────────────────────────
+  {
+    domain: 6, ref: 'Q54',
+    q: 'Assistant Manager Williams is leading a seminar on "Methods to Trade Bitcoins." What is the correct sequence of steps?\n(a) Create presentation (b) Collect data/storyboard (c) Select topic (d) Host seminar (e) Identify Person/Purpose/Place',
+    opts: [
+      '① (b)-(a)-(e)-(c)-(d)',
+      '② (b)-(e)-(c)-(a)-(d)',
+      '③ (c)-(a)-(e)-(b)-(d)',
+      '④ (c)-(e)-(b)-(a)-(d)'
+    ],
+    ans: 3,
+    exp: 'Correct order: **(c) Select topic → (e) Identify audience/purpose/place → (b) Collect data/storyboard → (a) Create materials → (d) Host seminar**. Always plan before preparing.',
+    tip: 'Logic: Choose topic → Plan audience → Research → Create → Present.'
+  },
+  {
+    domain: 6, ref: 'Q55',
+    q: 'Gantt chart (shows activity progress over time) and Milestone chart (shows key events and deadlines on a timeline) are used in which project management domain?',
+    opts: ['① Cost management', '② Risk management', '③ Schedule management', '④ Quality management'],
+    ans: 2,
+    exp: '**Schedule Management** uses Gantt charts and Milestone charts to plan, track, and communicate the timeline of project activities and key events.',
+    tip: 'Gantt = time bars for tasks. Milestone = key dates. Both = Schedule.'
+  },
+  {
+    domain: 6, ref: 'Q56',
+    q: 'Which of the following is NOT a type of software quality assurance technique?',
+    opts: ['① Daily Scrum', '② Walkthrough', '③ Inspection', '④ Technical Review'],
+    ans: 0,
+    exp: '**Daily Scrum** is an Agile meeting/ceremony, NOT a quality assurance technique. QA techniques include Walkthrough (informal peer review), Inspection (formal review), and Technical Review (expert evaluation).',
+    tip: 'Daily Scrum = project management ceremony. QA = reviewing/verifying the product.'
+  },
+  {
+    domain: 6, ref: 'Q57',
+    q: 'Logic tree to increase profit ratio: Group ⓐ = "Increase sales" + "Decrease labor costs." Is Group ⓐ violating the MECE principle?',
+    opts: [
+      'Yes — it violates MECE because it misses other cost reductions (e.g., materials, overhead)',
+      'No — it covers all possibilities perfectly',
+      'Yes — "Increase sales" and "Decrease labor costs" overlap',
+      'No — MECE only applies to the sub-groups, not the top level'
+    ],
+    ans: 0,
+    exp: '**Group ⓐ violates MECE** (Mutually Exclusive, Collectively Exhaustive). "Decrease labor costs" covers only ONE type of cost. Other cost reductions (materials, overhead, infrastructure) are excluded — making it NOT collectively exhaustive.',
+    tip: 'Collectively Exhaustive = covers ALL possibilities. Labor costs ≠ all costs → not exhaustive.'
+  },
+  {
+    domain: 6, ref: 'Q58',
+    q: '"Planning for new opportunities AND improvement of internal processes in business" — creating a new blue ocean market while managing current market opportunities more efficiently. What is this called?',
+    opts: ['① Risk management', '② Quality control', '③ Business problem solving', '④ Project monitoring'],
+    ans: 2,
+    exp: '**Business Problem Solving** encompasses both creating new market opportunities (blue ocean strategy) and improving current internal processes (operational efficiency) as a combined planning approach.',
+    tip: 'New opportunity + process improvement = Business Problem Solving in IT strategy context.'
+  },
+  {
+    domain: 6, ref: 'Q59',
+    q: 'Department Manager Jones realized customer data could leak from a new service launch. He took out an insurance policy against personal information leaks. What risk response technique did he use?',
+    opts: ['① Accept', '② Transfer', '③ Enhance', '④ Avoid'],
+    ans: 1,
+    exp: '**Transfer**: the financial impact of the risk is shifted to a third party (the insurance company). The risk still exists, but if it occurs, the insurer bears the financial consequence.',
+    tip: 'Insurance = Transfer. Doing nothing = Accept. Changing plans to eliminate risk = Avoid.'
+  },
+  {
+    domain: 6, ref: 'Q60',
+    q: 'Inspired by rugby. Uses short Sprints. Continuous user feedback. Daily 15-minute meetings. Development team and users communicate throughout. What Agile technique is this?',
+    opts: ['Kanban', 'Extreme Programming (XP)', 'Scrum', 'Lean Development'],
+    ans: 2,
+    exp: '**Scrum** is inspired by rugby (all pushing together). Key elements: Sprints (short cycles), Daily Scrum (15-min standups), Sprint Review/Retrospective, and continuous stakeholder collaboration.',
+    tip: 'Sprint + Daily Standup + Rugby inspiration = Scrum. Kanban uses continuous flow, not sprints.'
+  },
+  {
+    domain: 6, ref: 'Q61',
+    q: 'A consulting technique used when establishing IT strategic plans. Identifies Strengths, Weaknesses, Opportunities, and Threats to assess project feasibility. What technique is this?',
+    opts: ['PEST Analysis', 'SWOT Analysis', 'Five Forces Analysis', 'Balanced Scorecard'],
+    ans: 1,
+    exp: '**SWOT Analysis** = Strengths, Weaknesses, Opportunities, Threats. A foundational strategic planning technique used in IT planning and business strategy to assess internal and external factors.',
+    tip: 'SWOT: S=Strengths, W=Weaknesses, O=Opportunities, T=Threats. Strengths & Weaknesses = internal. O&T = external.'
+  },
+  {
+    domain: 6, ref: 'Q62-1',
+    q: 'Create an early model of the system for users to use firsthand. When users request changes, redesign and rebuild the model. Repeat until the system is right. What requirements collection technique is this?',
+    opts: ['Interview', 'Survey/Questionnaire', 'Prototyping', 'JAD (Joint Application Development)'],
+    ans: 2,
+    exp: '**Prototyping**: build a working early model (prototype), let users experience it, gather feedback, revise and repeat. This iterative approach captures requirements through hands-on use rather than discussion alone.',
+    tip: 'Prototype = working model. If users can click and test it, it\'s prototyping.'
+  },
+  {
+    domain: 6, ref: 'Q62-2',
+    q: 'What are the TWO advantages of prototyping from the aspects of quality and functionality verification?',
+    opts: [
+      'It is cheaper than other methods AND it is faster to complete the final system.',
+      'Early defect detection improves quality AND users verify functionality hands-on before full development.',
+      'It requires less documentation AND eliminates the need for testing later.',
+      'It works best for large systems AND reduces developer workload.'
+    ],
+    ans: 1,
+    exp: '**Quality advantage**: defects and misunderstandings are caught EARLY (before full development), reducing rework cost. **Functionality advantage**: users verify features by actually USING the prototype — ensuring the final system meets real needs.',
+    tip: 'Prototype = find problems early (quality) + let users confirm it does what they need (functionality).'
+  },
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let state = {
+  current: 0,
+  answers: [],
+  checked: [],
+  score: 0,
+};
+
+const domainStats = {};
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function domainColor(d) { return DOMAIN_COLORS[d] || '#888'; }
+function domainName(d)  { return DOMAIN_NAMES[d]  || `Domain ${d}`; }
+
+function startQuiz() {
+  state = { current: 0, answers: Array(QUESTIONS.length).fill(null), checked: Array(QUESTIONS.length).fill(false), score: 0 };
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('header-score').style.display = '';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const qi = state.current;
+  const q  = QUESTIONS[qi];
+  const screen = document.getElementById('quiz-screen');
+  screen.classList.remove('hidden');
+
+  // progress
+  const pct = ((qi) / QUESTIONS.length) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('header-counter').textContent = `${qi + 1} / ${QUESTIONS.length}`;
+  document.getElementById('live-score').textContent = state.score;
+
+  const checked   = state.checked[qi];
+  const chosen    = state.answers[qi];
+
+  const opts = q.opts.map((o, i) => {
+    let cls = 'opt';
+    if (chosen === i)   cls += ' selected';
+    if (checked) {
+      cls += ' disabled';
+      if (i === q.ans)  cls = 'opt correct disabled';
+      else if (i === chosen && chosen !== q.ans) cls = 'opt wrong disabled';
+    }
+    const letter = ['A','B','C','D'][i];
+    return `<button class="${cls}" onclick="selectOpt(${i})" ${checked ? 'disabled' : ''}>
+      <span class="opt-letter">${letter}</span>
+      <span>${o}</span>
+    </button>`;
+  }).join('');
+
+  const expCls  = checked ? (chosen === q.ans ? 'explanation correct-exp' : 'explanation wrong-exp') : 'explanation';
+  const expShow = checked ? 'style="display:block"' : '';
+  const expTxt  = checked ? `<strong>${chosen === q.ans ? '✓ Correct!' : '✗ Incorrect'}</strong> — ${q.exp}${q.tip ? `<div class="tip">💡 ${q.tip}</div>` : ''}` : '';
+
+  const footer = checked
+    ? `<button class="btn btn-next" onclick="nextQ()">${qi + 1 < QUESTIONS.length ? 'Next Question →' : 'See Results →'}</button>`
+    : `<button class="btn btn-skip" onclick="skipQ()">Skip</button>
+       <button class="btn btn-check" id="btn-check" onclick="checkAns()" ${chosen === null ? 'disabled' : ''}>Check Answer</button>`;
+
+  screen.innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="domain-tag" style="background:${domainColor(q.domain)}">${domainName(q.domain)}</span>
+        <span class="q-num-tag">${q.ref}</span>
+        <span class="q-type-tag">Multiple Choice</span>
+      </div>
+      <div class="q-text">${q.q.replace(/\n/g,'<br>')}</div>
+      ${q.context ? `<div class="q-context">${q.context}</div>` : ''}
+      <div class="options">${opts}</div>
+      <div class="${expCls}" ${expShow}>${expTxt}</div>
+      <div class="card-footer">${footer}</div>
+    </div>`;
+}
+
+function selectOpt(i) {
+  if (state.checked[state.current]) return;
+  state.answers[state.current] = i;
+  renderQuestion();
+}
+
+function checkAns() {
+  const qi = state.current;
+  if (state.answers[qi] === null) return;
+  state.checked[qi] = true;
+  if (state.answers[qi] === QUESTIONS[qi].ans) state.score++;
+  document.getElementById('live-score').textContent = state.score;
+  renderQuestion();
+}
+
+function skipQ() {
+  state.checked[state.current] = true;
+  renderQuestion();
+}
+
+function nextQ() {
+  if (state.current + 1 >= QUESTIONS.length) {
+    showResults();
+  } else {
+    state.current++;
+    renderQuestion();
+  }
+}
+
+// ── RESULTS ──────────────────────────────────────────────────────────────────
+function showResults() {
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('header-counter').textContent = 'Complete!';
+
+  const total   = QUESTIONS.length;
+  const correct = state.score;
+  const pct     = Math.round((correct / total) * 100);
+
+  // domain breakdown
+  const byDomain = {};
+  QUESTIONS.forEach((q, i) => {
+    if (!byDomain[q.domain]) byDomain[q.domain] = { total: 0, correct: 0 };
+    byDomain[q.domain].total++;
+    if (state.checked[i] && state.answers[i] === q.ans) byDomain[q.domain].correct++;
+  });
+
+  const trophy  = pct >= 80 ? '🏆' : pct >= 60 ? '📗' : '📘';
+  const grade   = pct >= 80 ? 'Excellent!' : pct >= 60 ? 'Good Job!' : 'Keep Studying!';
+  const gradeColor = pct >= 80 ? '#ECFDF5' : pct >= 60 ? '#EFF6FF' : '#FFFBEB';
+  const gradeText  = pct >= 80 ? '#065F46'  : pct >= 60 ? '#1E40AF' : '#92400E';
+
+  const domainCards = Object.entries(byDomain).map(([d, s]) => {
+    const dp = Math.round((s.correct / s.total) * 100);
+    return `<div class="domain-result-card">
+      <div class="dr-name" style="color:${domainColor(+d)}">${domainName(+d)}</div>
+      <div class="dr-bar-wrap"><div class="dr-bar" style="width:${dp}%;background:${domainColor(+d)}"></div></div>
+      <div class="dr-score">${s.correct}/${s.total} correct (${dp}%)</div>
+    </div>`;
+  }).join('');
+
+  const screen = document.getElementById('results-screen');
+  screen.classList.remove('hidden');
+  screen.innerHTML = `
+    <div class="results-header">
+      <div class="trophy">${trophy}</div>
+      <div class="results-score-big"><span>${correct}</span>/${total}</div>
+      <div class="results-label">questions correct</div>
+      <span class="results-grade" style="background:${gradeColor};color:${gradeText}">${grade} — ${pct}%</span>
+    </div>
+    <div class="domain-results">${domainCards}</div>
+    <div class="results-actions">
+      <button class="btn-review" onclick="showReview()">Review Answers</button>
+      <button class="btn-restart" onclick="location.reload()">Restart Quiz</button>
+    </div>
+    <div id="review-list"></div>`;
+}
+
+function showReview() {
+  const list = document.getElementById('review-list');
+  list.innerHTML = '<br>' + QUESTIONS.map((q, i) => {
+    const chosen  = state.answers[i];
+    const correct = q.ans;
+    const wasRight = state.checked[i] && chosen === correct;
+    const wasSkip  = !state.checked[i] || chosen === null;
+    const cls = wasSkip ? 'r-skip' : wasRight ? 'r-correct' : 'r-wrong';
+    const tag = wasSkip ? '<span class="tag tag-skip">Skipped</span>'
+              : wasRight ? '<span class="tag tag-correct">✓ Correct</span>'
+              : '<span class="tag tag-wrong">✗ Wrong</span>';
+    const chosenTxt  = chosen !== null ? `<div class="review-ans">Your answer: <strong>${['A','B','C','D'][chosen]}. ${q.opts[chosen]}</strong></div>` : '';
+    const correctTxt = !wasRight ? `<div class="review-ans" style="color:var(--green)">Correct answer: <strong>${['A','B','C','D'][correct]}. ${q.opts[correct]}</strong></div>` : '';
+    return `<div class="review-item ${cls}">
+      <div class="q-meta" style="margin-bottom:8px">
+        ${tag}
+        <span class="domain-tag" style="background:${domainColor(q.domain)};font-size:10px;padding:2px 8px">${domainName(q.domain)}</span>
+        <span class="q-num-tag">${q.ref}</span>
+      </div>
+      <div class="review-q">${q.q.replace(/\n/g,' | ')}</div>
+      ${chosenTxt}${correctTxt}
+      <div class="review-exp">${q.exp}${q.tip ? ` 💡 ${q.tip}` : ''}</div>
+    </div>`;
+  }).join('');
+  list.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
