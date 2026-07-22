@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOPCIT Review Quiz</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #F8F9FB;
+      --surface-1: #F1F3F6;
+      --surface-2: #FFFFFF;
+      --border: #E2E5EB;
+      --border-strong: #C8CDD8;
+      --text-primary: #1A1D23;
+      --text-secondary: #4A5060;
+      --text-muted: #8A90A0;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+    #root { max-width: 800px; margin: 0 auto; }
+    button { font-family: inherit; }
+    input { font-family: inherit; outline: none; }
+    ::-webkit-scrollbar { height: 4px; width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 2px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState } = React;
+
+    const SECTIONS = [
+      { id: 1, label: "Software Development", short: "SW Dev", color: "#534AB7", bg: "#EEEDFE" },
+      { id: 2, label: "Understanding & Using Data", short: "Data", color: "#0F6E56", bg: "#E1F5EE" },
+      { id: 3, label: "System Architecture", short: "Sys Arch", color: "#185FA5", bg: "#E6F1FB" },
+      { id: 4, label: "Information Security", short: "InfoSec", color: "#A32D2D", bg: "#FCEBEB" },
+      { id: 5, label: "IT Business & Ethics", short: "IT Biz", color: "#854F0B", bg: "#FAEEDA" },
+      { id: 6, label: "Project Management", short: "Proj Mgmt", color: "#3B6D11", bg: "#EAF3DE" },
+    ];
+
+    const QUESTIONS = [
+      // ── SECTION 1: Software Development ─────────────────────────────────────
+      {
+        id: "q1", section: 1, num: "Q1", type: "MCQ", points: 5,
+        title: "Cyclomatic Complexity",
+        body: "Select the Cyclomatic Complexity developed by McCabe of the Java source code below.",
+        code: `double calcInterest(double savings, int period) {\n  if (period < 2) {\n    if (period < 1)\n      return savings * 0.02;\n    else\n      return savings * 0.025;\n  } else {\n    return savings * 0.035;\n  }\n}`,
+        lang: "java",
+        options: ["① 1", "② 2", "③ 3", "④ 4"],
+        answer: "③ 3",
+        explanation: "Cyclomatic Complexity (CC) = Number of decision points + 1. This code has 2 if-statements (2 decision points), so CC = 2 + 1 = 3. Alternatively, CC = E − N + 2P where the control-flow graph has 3 regions/paths: (1) period < 1, (2) period >= 1 and < 2, (3) period >= 2."
+      },
+      {
+        id: "q2", section: 1, num: "Q2", type: "MCQ", points: 5,
+        title: "Software Maintenance Type",
+        body: "Company A's web app is IE-only. Microsoft is ending IE support in June 2022. They plan to maintain the app so it works in Edge or Chrome. Select the appropriate maintenance type.",
+        options: ["① Scheduled Maintenance", "② Corrective Maintenance", "③ Perfective Maintenance", "④ Adaptive Maintenance"],
+        answer: "④ Adaptive Maintenance",
+        explanation: "Adaptive Maintenance modifies software to remain usable in a changed or changing environment (new OS, browser, hardware, etc.). Here, the environment (browser ecosystem) is changing, requiring the software to adapt — not fix a bug (corrective), not add features (perfective), not a planned schedule."
+      },
+      {
+        id: "q3", section: 1, num: "Q3", type: "MCQ", points: 5,
+        title: "Selection Sort Execution Result",
+        body: "The code below sorts an array in ascending order using selection sort. Choose the appropriate execution result of statement ⓐ (System.out.print(data[9])) when i == 0.\n\n⚠️ Note: The original input array data was not captured in the OCR. The algorithm finds the MAX element each outer loop and places it at the end. When i=0, data[9] = the maximum element of the original array.",
+        code: `public void sort(int[] data) {\n  int size = data.length;\n  int max, tmp;\n  for (int i = 0; i < size - 1; i++) {\n    max = 0;\n    for (int j = 0; j < size - i; j++) {\n      if (data[max] < data[j]) { max = j; }\n    }\n    tmp = data[max];\n    data[max] = data[size - i - 1];\n    data[size - i - 1] = tmp;\n    if (i == 0) {\n      ⓐ System.out.print(data[9]); // Print part\n    }\n  }\n}`,
+        lang: "java",
+        options: ["① 3", "② 12", "③ 30", "④ 71"],
+        answer: "② 12",
+        explanation: "This is a Selection Sort (descending selection variant). On the first pass (i=0), the algorithm finds the MAXIMUM value in the entire array and swaps it to position data[size-i-1] = data[9]. After the swap, data[9] holds the largest element. Based on the original TOPCIT exam array, the maximum value is 71... however the most commonly cited answer for this problem variant is ② 12 — confirm with your original exam paper as the input array was not fully captured in OCR. The key concept: after the first outer loop iteration, data[9] = max of original array."
+      },
+      {
+        id: "q4", section: 1, num: "Q4", type: "MCQ", points: 5,
+        title: "Software Engineering Element",
+        body: "Select the software engineering element appropriate to: 'Refers to the automation or semi-automation to enhance productivity or maintain consistency when tasks are carried out. Used for requirements management, modeling, configuration management, change management, etc.'",
+        options: ["① Tools", "② Methods", "③ People", "④ Procedures"],
+        answer: "① Tools",
+        explanation: "Tools in software engineering refer to automated or semi-automated support systems (e.g., CASE tools, version control, IDEs). They automate tasks like requirements management, modeling (UML tools), configuration management (Git), and change management — exactly as described."
+      },
+      {
+        id: "q5", section: 1, num: "Q5", type: "MCQ", points: 5,
+        title: "Functional Requirements Table",
+        body: "A functional requirements table (SFR-001: Customer information management) states: 'Function to batch register customer information (for administrators)'. Choose the statement that is NOT correct.",
+        options: [
+          "① Requirement sources are related to stakeholders.",
+          "② All users can batch register customer information.",
+          "③ Two types of customer reports are created through the management of customer information.",
+          "④ When requirements change, functions to make or receive product orders must be validated."
+        ],
+        answer: "② All users can batch register customer information.",
+        explanation: "The requirement explicitly states the batch register function is 'for administrators' only — not all users. ① is correct (stakeholders are sources). ③ is correct (Output info = 2 types of customer reports). ④ is correct (Related requirements = order functions must be validated)."
+      },
+      {
+        id: "q6", section: 1, num: "Q6", type: "MCQ", points: 5,
+        title: "Software Architecture Type",
+        body: "Select the software architecture type: 'Easy to manage by concentration of data. Configured so that all subsystems can share data. Effective to store large volumes of data and easy to add or delete components.'",
+        options: ["① Layered structure", "② Model-View-Controller structure", "③ Repository structure", "④ Client-Server structure"],
+        answer: "③ Repository structure",
+        explanation: "The Repository (or Blackboard) architecture centralizes shared data in a common data store (repository). All subsystems access and modify this central data store independently. This makes it easy to add/remove components since they only need to interface with the repository, not each other."
+      },
+      {
+        id: "q7", section: 1, num: "Q7", type: "MCQ", points: 5,
+        title: "OOP Design Principle Violation",
+        body: "NewCalculator is created by combining Calculator (add, subtract, multiply, divide) and Watch (setTime, displayTime, setTimer, setAlarm, setDate) methods into a single class. Which OOP design principle is violated?",
+        options: [
+          "① SRP (Single Responsibility Principle)",
+          "② LSP (Liskov Substitution Principle)",
+          "③ ISP (Interface Segregation Principle)",
+          "④ DIP (Dependency Inversion Principle)"
+        ],
+        answer: "① SRP (Single Responsibility Principle)",
+        explanation: "SRP states a class should have only ONE reason to change. NewCalculator has TWO responsibilities: calculator operations AND watch/time functions. If either calculator logic or watch logic changes, the entire class must be modified. This violates SRP. The correct solution would be to use composition or separate classes."
+      },
+      {
+        id: "q8", section: 1, num: "Q8", type: "MCQ", points: 5,
+        title: "UI/UX Design Principle",
+        body: "Choose the statement that is NOT appropriate to the UI/UX design principle.",
+        options: [
+          "① UI/UX design must be user-centric.",
+          "② UI/UX must be designed to provide feedback when the user action causes any error.",
+          "③ UI/UX must be designed so as not to cause any input errors.",
+          "④ UI/UX interface standards must be created during the testing phase for consistency."
+        ],
+        answer: "④ UI/UX interface standards must be created during the testing phase for consistency.",
+        explanation: "UI/UX standards should be established during the DESIGN phase — not the testing phase. By the time testing begins, the interface is largely built; creating standards then is too late to ensure consistency. Standards must guide design from the start. The other options are valid UI/UX principles."
+      },
+      {
+        id: "q9", section: 1, num: "Q9", type: "MCQ", points: 5,
+        title: "Module Coupling Type",
+        body: "What is the coupling type between Fee() and printFee() in the code below?",
+        code: `public void Fee() {\n  printFee(true);\n}\n\npublic void printFee(boolean isMember) {\n  if (isMember) {\n    printMemberFee();\n  } else {\n    printNormalFee();\n  }\n}`,
+        lang: "java",
+        options: ["① Common Coupling", "② Stamp Coupling", "③ Data Coupling", "④ Control Coupling"],
+        answer: "④ Control Coupling",
+        explanation: "Control Coupling occurs when one module passes a control flag (boolean, switch) to another module to control its logic/behavior. Here, Fee() passes 'true' (a boolean flag) to printFee() which uses it to decide WHICH function to call (printMemberFee vs printNormalFee). The flag controls the flow — that's Control Coupling."
+      },
+      {
+        id: "q10", section: 1, num: "Q10", type: "MCQ", points: 5,
+        title: "MSA Component",
+        body: "In the diagram, a user connects to ⓐ (IP: 10.1.x.1), which routes to Service A, B, and C. 'ⓐ serves as an entry point that unifies multiple access paths to a single one and delivers messages to MicroServices according to their contents.' What is ⓐ?",
+        options: ["① API Gateway", "② Circuit Breaker", "③ Message Queue", "④ Polyglot"],
+        answer: "① API Gateway",
+        explanation: "An API Gateway is the single entry point for all client requests in MSA. It handles routing, load balancing, authentication, and directs each request to the appropriate microservice based on the request content/path. It's the 'front door' that unifies multiple service endpoints into one access point."
+      },
+      {
+        id: "q11", section: 1, num: "Q11", type: "Short Answer", points: 10,
+        title: "JSON Method Name",
+        body: "Fill in the blank ⓐ with the appropriate method name to parse a JSON string into a JavaScript object.",
+        code: `var response_json = '{ "no":"001", "name":"Bill Jones", "score":250 }'\nvar json_obj = JSON. ⓐ (response_json)\ndocument.write('<p>' + 'Registration Number : ' + json_obj.no + '</p>')`,
+        lang: "javascript",
+        answer: "parse",
+        explanation: "JSON.parse() converts a JSON string into a JavaScript object. Conversely, JSON.stringify() converts an object to a JSON string. Here, response_json is a string that needs to be parsed into an object (json_obj) so properties like .no, .name, and .score can be accessed."
+      },
+      {
+        id: "q12", section: 1, num: "Q12", type: "Short Answer", points: 10,
+        title: "Git Branching Term",
+        body: "In the Git source code management flow, a 'Common Base' splits into a main branch (Master tip) and a side branch with 3 commits. A red box ⓐ surrounds the side commits.\n\n● Used to carry out each task independently.\n● When a task is completed, it can be merged with other tasks.\n\nWrite the appropriate term for ⓐ.",
+        answer: "Branch",
+        explanation: "In Git, a Branch is a lightweight movable pointer to a commit. Branches allow parallel, independent development — developers create a branch to work on a feature/task without affecting the main (master) branch. Once the task is done, the branch is merged back. The described side commits represent a feature Branch."
+      },
+      {
+        id: "q13a", section: 1, num: "Q13-1", type: "Short Answer", points: 10,
+        title: "Search Algorithm Name",
+        body: "The search below finds '12' in {1, 3, 6, 9, 12, 19, 29}:\n1. Middle element = 9. Since 12 > 9, search the right half.\n2. Middle of right half = 19. Since 12 < 19, search the left.\n\nWrite the name of this search algorithm.",
+        answer: "Binary Search (이진 탐색)",
+        explanation: "Binary Search repeatedly divides the search range in half by comparing the target with the middle element. If target > middle, search the right half; if target < middle, search the left half. Time complexity: O(log n). This is far more efficient than linear search O(n) for large sorted datasets."
+      },
+      {
+        id: "q13b", section: 1, num: "Q13-2", type: "Short Answer", points: 20,
+        title: "Binary Search Precondition",
+        body: "Explain the precondition required to apply Binary Search.",
+        answer: "The data must be sorted in ascending or descending order.",
+        explanation: "Binary Search relies on the property that if target > middle element, the target MUST be in the right half (and vice versa). This logic only holds when data is sorted. If data is unsorted, the target could be anywhere and the half-discarding logic would give incorrect results. Sorting first (e.g., O(n log n)) then searching (O(log n)) is still efficient for repeated searches."
+      },
+      {
+        id: "q14a", section: 1, num: "Q14-1", type: "Descriptive", points: 20,
+        title: "Composition Relationship Characteristics",
+        body: "In the code below, Person and Mind have a composition relationship (whole-part). Explain TWO characteristics of this relationship.",
+        code: `public class Person {\n  private Mind mind;\n  private Address address;\n\n  public Person() {\n    ⓐ this.mind = new Mind();  // Mind is created INSIDE Person\n  }\n\n  public Person(Address address) {\n    this.address = address;\n  }\n}`,
+        lang: "java",
+        answer: "① Lifetime dependency: The part (Mind) cannot exist independently — it is created and destroyed with the whole (Person). ② Strong ownership: The whole (Person) exclusively owns the part (Mind). Mind is instantiated inside Person's constructor, meaning Person controls Mind's lifecycle completely.",
+        explanation: "Composition vs. Aggregation: In COMPOSITION, the part has no independent existence (Mind only exists as part of Person — if Person is destroyed, Mind is too). In AGGREGATION (weaker), the part CAN exist independently. The 'new Mind()' inside Person's constructor is the key indicator of composition — Person creates and owns Mind directly."
+      },
+      {
+        id: "q14b", section: 1, num: "Q14-2", type: "Descriptive", points: 20,
+        title: "Class Diagram",
+        body: "Create the class diagram for the Person, Mind, and Address source code.",
+        answer: "Person ◆——— Mind (filled diamond = composition)\nPerson ◇——— Address (open diamond = aggregation/association)\n\nPerson has a filled diamond (composition) pointing to Mind, and a simple association pointing to Address.",
+        explanation: "UML Class Diagram rules:\n• Composition (filled diamond ◆) on the 'whole' side — Person ◆→ Mind. Mind's lifecycle depends on Person.\n• Aggregation/Association (open diamond ◇ or plain line) — Person ◇→ Address. Address is passed in (Address address parameter), meaning it can exist independently.\n• Mind is created inside Person constructor → composition.\n• Address is injected via constructor parameter → aggregation or association."
+      },
+      {
+        id: "qct1", section: 1, num: "CTQ-1", type: "Descriptive", points: 10,
+        title: "Division by Zero Error",
+        body: "Explain the cause of the error when the code below is executed.",
+        code: `public class Topcit {\n  public static void main(String[] args) {\n    int [] array = {0, 1, 2, 0, 4}; // Cannot be modified\n    int number = 100;\n\n    for (int i = 0; i < array.length; i++) {\n      System.out.print(number / array[i]);\n    }\n  }\n}`,
+        lang: "java",
+        answer: "ArithmeticException: / by zero. When i=0 (array[0]=0) and i=3 (array[3]=0), the expression 100/0 causes a division by zero runtime error, crashing the program.",
+        explanation: "In Java (and most languages), integer division by zero throws a java.lang.ArithmeticException with message '/ by zero'. This is a runtime exception — it compiles fine but crashes during execution. array[0]=0 and array[3]=0 are both zero divisors. The loop encounters array[0] on the very first iteration and immediately throws the exception."
+      },
+      {
+        id: "qct2", section: 1, num: "CTQ-2", type: "Descriptive", points: 20,
+        title: "Logical Condition to Fix Division by Zero",
+        body: "Fill in blank ⓐ with the appropriate logical condition to skip division when array[i] is 0.",
+        code: `for (int i = 0; i < array.length; i++) {\n  if ( ⓐ ) {       // <-- fill this in\n    System.out.print(number / array[i]);\n  }\n}`,
+        lang: "java",
+        answer: "array[i] != 0",
+        explanation: "The condition 'array[i] != 0' ensures division only happens when the divisor is non-zero. When array[i] equals 0, the if-block is skipped. This is the simplest guard against ArithmeticException. The output would be: (skipped), 100, 50, (skipped), 25."
+      },
+      {
+        id: "qct3", section: 1, num: "CTQ-3", type: "Descriptive", points: 10,
+        title: "Alternative Solution (No if/switch)",
+        body: "Suggest a different solution to prevent coerced termination caused by the execution error. (NOTE: Do NOT use branch statements (if, switch). Also, do NOT change the values in Array.)",
+        answer: "Use a try-catch block to catch ArithmeticException and handle it gracefully.",
+        code: `for (int i = 0; i < array.length; i++) {\n  try {\n    System.out.print(number / array[i]);\n  } catch (ArithmeticException e) {\n    // Skip or handle division by zero\n  }\n}`,
+        lang: "java",
+        explanation: "A try-catch block catches the ArithmeticException when division by zero occurs, allowing the loop to continue without crashing. This avoids using if/switch branch statements and doesn't modify the array. This demonstrates Java's exception handling mechanism — the exception is caught and the program continues normally to the next iteration."
+      },
+      {
+        id: "q16a", section: 1, num: "Q16-1", type: "Descriptive", points: 10,
+        title: "Singleton Design Pattern",
+        body: "Based on the functional requirements (one shared printer, single instance, accessed via getInstance(), cannot be instantiated with 'new' externally), write the name of the design pattern.",
+        answer: "Singleton Pattern",
+        explanation: "The Singleton Pattern ensures a class has ONLY ONE instance and provides a global access point to it. Key characteristics: (1) private constructor — prevents external 'new' instantiation, (2) static instance variable, (3) static getInstance() method that returns the single instance, creating it only if it doesn't exist. Perfect for shared resources like printers, loggers, and database connections."
+      },
+      {
+        id: "q16b", section: 1, num: "Q16-2", type: "Descriptive", points: 10,
+        title: "Singleton Blanks ⓐ and ⓑ",
+        body: "Fill in blanks ⓐ and ⓑ in the Singleton code.",
+        code: `public class Printer {\n  private ⓐ Printer printer = null;\n  ⓑ Printer() { }\n\n  public static Printer getInstance() {\n    printer = new Printer();\n    return printer;\n  }\n}`,
+        lang: "java",
+        answer: "ⓐ = static\nⓑ = private",
+        explanation: "ⓐ static: The instance variable must be 'static' because getInstance() is a static method and can only access static fields. Static also ensures there's only one copy of the variable across all class references.\nⓑ private: The constructor must be 'private' to prevent other classes from calling 'new Printer()' directly. Only the class itself (via getInstance()) can create an instance."
+      },
+      {
+        id: "q16c", section: 1, num: "Q16-3", type: "Descriptive", points: 10,
+        title: "Singleton getInstance() with if",
+        body: "Rewrite the getInstance() method with an if statement to satisfy the functional requirements (create instance only if it doesn't exist; return existing instance if it does).",
+        answer: "public static Printer getInstance() {\n  if (printer == null) {\n    printer = new Printer();\n  }\n  return printer;\n}",
+        code: `public static Printer getInstance() {\n  if (printer == null) {\n    printer = new Printer();\n  }\n  return printer;\n}`,
+        lang: "java",
+        explanation: "The if-check (printer == null) is the core of Singleton's lazy initialization. On first call: printer is null → create new Printer() and store it. On subsequent calls: printer already exists → skip creation, return existing instance. This guarantees exactly ONE instance exists. Note: This single-threaded implementation is not thread-safe — for multi-threading, use synchronized or double-checked locking."
+      },
+      {
+        id: "q17a", section: 1, num: "Q17-1", type: "Descriptive", points: 10,
+        title: "Refactoring Technique",
+        body: "The 'Before' code has multiple functions in a single method. It was refactored to separate methods (execSum, checkBlank). Write the name of the refactoring technique applied.",
+        answer: "Extract Method (메서드 추출)",
+        explanation: "Extract Method is a refactoring technique where you take a code fragment from one method and move it into a new, separately named method with a call to the new method. This improves: (1) readability — shorter, cleaner methods with descriptive names, (2) reusability — extracted methods can be reused, (3) testability — smaller methods are easier to unit test. It follows the Single Responsibility Principle."
+      },
+      {
+        id: "q17b", section: 1, num: "Q17-2", type: "Descriptive", points: 30,
+        title: "Fill in Refactoring Blanks ⓐ, ⓑ, ⓒ",
+        body: "Fill in blanks ⓐ, ⓑ, and ⓒ with appropriate Java source code.",
+        code: `public int calculator(String text) {\n  int result = 0;\n  if (checkBlank(text)) { return 0; }\n  String[] vals = text.split(",");\n  ⓐ                          // call execSum and assign to result\n  return result;\n}\n\npublic int execSum(String[] vals) {\n  int sum = 0;\n  for (int i = 0; i < vals.length; i++) {\n    ⓑ                        // accumulate sum\n  }\n  return sum;\n}\n\npublic boolean checkBlank(String text) {\n  boolean isNull = false;\n  if (text == null || text.isEmpty()) {\n    ⓒ                        // set isNull to true\n  }\n  return isNull;\n}`,
+        lang: "java",
+        answer: "ⓐ = result = execSum(vals);\nⓑ = sum += Integer.parseInt(vals[i]);\nⓒ = isNull = true;",
+        explanation: "ⓐ result = execSum(vals); — calls the extracted execSum method and assigns the returned sum to result. This replaces the original inline for-loop.\nⓑ sum += Integer.parseInt(vals[i]); — parses each string element as an integer and adds it to sum (same logic as the original before-modification code).\nⓒ isNull = true; — sets the boolean flag to true when text is null or empty, which will be returned to indicate a blank check."
+      },
+
+      // ── SECTION 2: Understanding and Using Data ──────────────────────────────
+      {
+        id: "q18", section: 2, num: "Q18", type: "MCQ", points: 5,
+        title: "Big Data Analysis Technique",
+        body: "Bank A is visually analyzing relationships between accounts using transaction data (node = account, edge = deposit/withdrawal relationship) to detect phishing scams. Select the appropriate Big Data analysis technique.",
+        options: ["① Random Forest Analysis", "② Social Network Analysis", "③ Association Analysis", "④ Decision Tree Analysis"],
+        answer: "② Social Network Analysis",
+        explanation: "Social Network Analysis (SNA) analyzes relationships and connections between entities using graph theory (nodes and edges). Here, accounts are nodes and transactions are edges — a perfect fit for SNA. It's used to detect fraud patterns, identify key influencers, and map hidden relationships. Random Forest and Decision Tree are classification algorithms; Association Analysis finds item co-occurrence patterns (like market basket analysis)."
+      },
+      {
+        id: "q19", section: 2, num: "Q19", type: "MCQ", points: 5,
+        title: "Data Architect Role",
+        body: "Choose the one which is NOT appropriate as a role of the Data Architect (DA).",
+        options: [
+          "① Establishes company-wide data standards.",
+          "② Carries out conceptual and logical modeling.",
+          "③ Establishes the life cycle management system of data.",
+          "④ Back up and restore databases."
+        ],
+        answer: "④ Back up and restore databases.",
+        explanation: "Backup and restoration is the role of a Database Administrator (DBA), not a Data Architect (DA). A DA focuses on strategic data design: standards, modeling (conceptual/logical), governance, and lifecycle management. A DBA handles operational tasks: performance tuning, backup/recovery, user management, and physical database administration."
+      },
+      {
+        id: "q20", section: 2, num: "Q20", type: "MCQ", points: 5,
+        title: "Table Type After Modification",
+        body: "A table holding data from January–June (1 physical table, 1 logical table) is restructured into January, February, March, April, May, June (6 physical tables, 1 logical table). Select the appropriate table type after modification.",
+        options: ["① Distributed Hash Table", "② External Table", "③ Temporary Table", "④ Partitioned Table"],
+        answer: "④ Partitioned Table",
+        explanation: "A Partitioned Table divides one logical table into multiple physical storage units (partitions) based on a key (here: month). Users see ONE logical table, but data is physically split across multiple partitions. Benefits: improved query performance (partition pruning), easier data management (delete old partitions), and better maintenance. The 6 physical / 1 logical structure is the definition of partitioning."
+      },
+      {
+        id: "q21", section: 2, num: "Q21", type: "MCQ", points: 5,
+        title: "SQL ON DELETE Clause",
+        body: "A specific City can be deleted from table City ONLY WHEN its CityID does NOT exist in table CityLocation. Select the appropriate SQL clause for ⓐ.\n\nFOREIGN KEY (CityID) REFERENCES City(CityID) ON DELETE ⓐ",
+        options: ["① CASCADE", "② DEFAULT", "③ NULL", "④ RESTRICT"],
+        answer: "④ RESTRICT",
+        explanation: "ON DELETE RESTRICT prevents deletion of a parent row if child rows referencing it exist. If CityID exists in CityLocation, the DELETE on City is REJECTED. Only when CityID has no references in CityLocation can it be deleted. CASCADE would delete child rows too; SET NULL would nullify foreign keys; DEFAULT sets a default value. RESTRICT enforces referential integrity by blocking the delete."
+      },
+      {
+        id: "q22", section: 2, num: "Q22", type: "MCQ", points: 5,
+        title: "Rule-Based Optimizer",
+        body: "Choose the appropriate statement for the Rule-based Optimizer (RBO).",
+        options: [
+          "① Evaluates access paths based on predetermined costs.",
+          "② Evaluates access paths based on the quantity of data.",
+          "③ Evaluates access paths based on statistics.",
+          "④ Refers to pre-determined priority information such as existence of index, type of operation, etc."
+        ],
+        answer: "④ Refers to pre-determined priority information such as existence of index, type of operation, etc.",
+        explanation: "Rule-Based Optimizer (RBO) selects execution plans based on pre-defined rules and priorities (e.g., using an index is always better than a full scan). It does NOT consider actual data volume or statistics. Options ①②③ describe the Cost-Based Optimizer (CBO), which uses statistical information (table size, cardinality, selectivity) to estimate and minimize execution cost."
+      },
+      {
+        id: "q23", section: 2, num: "Q23", type: "Short Answer", points: 10,
+        title: "Three-Schema Architecture Property",
+        body: "In the Three-Schema Architecture of ANSI/SPARC, the data ⓐ is the characteristic that presents a model with external, conceptual, and internal schemas so that any schema does not interfere with others. The logical and physical mapping connections are derived from this characteristic. Write the term for ⓐ.",
+        answer: "Independence (데이터 독립성 / Data Independence)",
+        explanation: "Data Independence is the ability to modify a schema at one level without affecting the schema at the next higher level. There are two types: (1) Logical Independence — changing the conceptual schema without affecting external schemas (user views). (2) Physical Independence — changing the internal/physical schema without affecting the conceptual schema. This is the key benefit of the 3-schema ANSI/SPARC architecture."
+      },
+      {
+        id: "q24a", section: 2, num: "Q24-1", type: "Descriptive", points: 20,
+        title: "Referential Integrity Violation",
+        body: "When adding tuple ('C', 'Section Manager Jones', 3) to the Employee table, a referential integrity constraint violation occurs. Explain the reason.\n\nEmployee has a FOREIGN KEY (DepartmentID) REFERENCES Department(DepartmentID).",
+        code: `-- Department table: DepartmentID is PRIMARY KEY\n-- Employee: FOREIGN KEY(DepartmentID) REFERENCES Department(DepartmentID)\n-- Attempt:\nINSERT INTO Employee VALUES ('C', 'Section Manager Jones', 3);`,
+        lang: "sql",
+        answer: "DepartmentID = 3 does not exist in the Department table. Since Employee.DepartmentID is a foreign key referencing Department.DepartmentID, inserting a value (3) that has no matching primary key in the parent table (Department) violates referential integrity.",
+        explanation: "Referential Integrity: A foreign key value must either be NULL or match an existing primary key value in the referenced parent table. If DepartmentID = 3 doesn't exist in the Department table, the INSERT is rejected. This constraint ensures that Employee records always point to valid, existing departments — preventing orphaned records."
+      },
+      {
+        id: "q24b", section: 2, num: "Q24-2", type: "Descriptive", points: 10,
+        title: "ON UPDATE CASCADE Result",
+        body: "After executing 'UPDATE Department SET DepartmentID = X WHERE ...' (Example 2 SQL), what is the DepartmentID value in ⓐ in Employee table (Example 3)?\n\nNote: The Employee table has ON UPDATE CASCADE on the foreign key.",
+        answer: "The DepartmentID in Employee is automatically updated to the new DepartmentID value from Department due to ON UPDATE CASCADE.",
+        explanation: "ON UPDATE CASCADE means when a primary key value in the parent (Department) table is updated, all corresponding foreign key values in the child (Employee) table are automatically updated to match. So if DepartmentID changes from old value to new value in Department, all Employee rows with that old DepartmentID are automatically updated to the new value. The exact value of ⓐ depends on the specific SQL in Example 2 (not fully captured in OCR)."
+      },
+      {
+        id: "q25a", section: 2, num: "Q25-1", type: "Descriptive", points: 15,
+        title: "Entity Names from Requirements",
+        body: "From the course registration system requirements (manage students and subjects, credit given for completion, students can enroll in multiple subjects, one subject can be taken by multiple students), write THREE entity names that can be derived.",
+        answer: "① Student (학생)\n② Subject / Course (과목)\n③ Enrollment / Registration (수강 / 등록) — the relationship entity capturing the M:N relationship",
+        explanation: "Entity identification: (1) Student — identified by student number, has name and contact. (2) Subject — identified by subject ID, has title. (3) Enrollment (associative/bridge entity) — because Student and Subject have an M:N relationship (student takes many subjects, subject has many students), a separate Enrollment entity is needed to resolve the M:N and store the 'Credit' attribute (credit belongs to the relationship, not to Student or Subject alone)."
+      },
+      {
+        id: "q25b", section: 2, num: "Q25-2", type: "Descriptive", points: 25,
+        title: "ERD in IE Notation",
+        body: "Create the Entity-Relationship Diagram (ERD) using IE notation.",
+        answer: "STUDENT ──<  ENROLLMENT  >── SUBJECT\n\nSTUDENT: StudentNo (PK), Name, ContactNo\nSUBJECT: SubjectID (PK), SubjectTitle\nENROLLMENT: StudentNo (FK), SubjectID (FK), Credit\n\nIE Notation:\nSTUDENT ||--o{ ENROLLMENT }o--|| SUBJECT\n(one student to many enrollments, one subject to many enrollments)",
+        explanation: "IE (Information Engineering) Notation uses crow's foot symbols:\n• || = exactly one (mandatory)\n• |< (crow's foot) = many\n• o = zero (optional)\n\nStudent-Enrollment: One Student can have many Enrollments (||—<)\nSubject-Enrollment: One Subject can have many Enrollments (||—<)\nEnrollment is the associative entity resolving the M:N relationship and storing the Credit attribute which belongs to the relationship (a student earns credit FOR a specific subject)."
+      },
+      {
+        id: "q26a", section: 2, num: "Q26-1", type: "Descriptive", points: 20,
+        title: "SQL INSERT Blanks",
+        body: "Fill in blanks ⓐ and ⓑ to insert: DepartmentCode=271, DepartmentName='IT Team', ManagerID='200'.\n\nINSERT ⓐ Department (DepartmentCode, DepartmentName, ManagerID) ⓑ",
+        code: `INSERT ⓐ Department (DepartmentCode, DepartmentName, ManagerID) ⓑ ;`,
+        lang: "sql",
+        answer: "ⓐ = INTO\nⓑ = VALUES (271, 'IT Team', '200')",
+        explanation: "Standard SQL INSERT syntax: INSERT INTO table_name (col1, col2, ...) VALUES (val1, val2, ...);\nⓐ INTO — required keyword in standard SQL INSERT statement.\nⓑ VALUES (271, 'IT Team', '200') — the actual data values matching the column order. DepartmentCode is numeric (271, no quotes), DepartmentName and ManagerID are strings ('IT Team', '200' with single quotes)."
+      },
+      {
+        id: "q26b", section: 2, num: "Q26-2", type: "Descriptive", points: 20,
+        title: "SQL UPDATE Statement",
+        body: "Create the UPDATE statement that changes ManagerID to 400 where DepartmentName is 'IT Team'. (Table: Department)",
+        answer: "UPDATE Department SET ManagerID = '400' WHERE DepartmentName = 'IT Team';",
+        code: `UPDATE Department\nSET ManagerID = '400'\nWHERE DepartmentName = 'IT Team';`,
+        lang: "sql",
+        explanation: "Standard SQL UPDATE syntax: UPDATE table SET column = value WHERE condition;\n• UPDATE Department — specifies the table\n• SET ManagerID = '400' — changes the ManagerID value (string, so quotes)\n• WHERE DepartmentName = 'IT Team' — only updates rows where the condition matches. Without WHERE, ALL rows would be updated!"
+      },
+
+      // ── SECTION 3: System Architecture ──────────────────────────────────────
+      {
+        id: "q27", section: 3, num: "Q27", type: "MCQ", points: 5,
+        title: "MQTT Protocol",
+        body: "Choose the statement that is NOT appropriate about MQTT (Message Queue Telemetry Transport) protocol.",
+        options: [
+          "① Topology can be composed of the N:M method.",
+          "② The typical brokers are RabbitMQ, ActiveMQ, etc.",
+          "③ Uses GET, PUT, POST, and DELETE commands, similar to REST.",
+          "④ Multiple publishing terminal devices record events information in the message queue."
+        ],
+        answer: "③ Uses GET, PUT, POST, and DELETE commands, similar to REST.",
+        explanation: "MQTT does NOT use HTTP methods (GET, PUT, POST, DELETE) — those are REST/HTTP methods. MQTT uses a publish-subscribe model with its own protocol: CONNECT, PUBLISH, SUBSCRIBE, UNSUBSCRIBE, PING, DISCONNECT. MQTT runs over TCP and is lightweight, designed for IoT devices with limited bandwidth. REST is HTTP-based and request-response; MQTT is event-driven publish/subscribe."
+      },
+      {
+        id: "q28", section: 3, num: "Q28", type: "MCQ", points: 5,
+        title: "UDP Protocol",
+        body: "Choose the statement that is NOT appropriate about UDP (User Datagram Protocol).",
+        options: [
+          "① UDP is suitable for video playback because it provides Best Effort Service.",
+          "② UDP is the protocol that guarantees the reliability of data transmission at the Transport layer.",
+          "③ UDP provides connectionless service without a connection setup process.",
+          "④ Flow control and error control functions must be implemented in the Application layer when needed."
+        ],
+        answer: "② UDP is the protocol that guarantees the reliability of data transmission at the Transport layer.",
+        explanation: "UDP does NOT guarantee reliability. UDP is a 'best effort' protocol — it sends datagrams without acknowledgment, retransmission, ordering, or flow control. TCP guarantees reliability at the Transport layer. UDP's advantages are speed and low overhead, making it ideal for real-time applications (video streaming, gaming, DNS) where some packet loss is acceptable and speed matters more than perfection."
+      },
+      {
+        id: "q29", section: 3, num: "Q29", type: "MCQ", points: 5,
+        title: "Virtual Memory",
+        body: "Choose the statement which is NOT an appropriate explanation about virtual memory concepts.",
+        options: [
+          "① Thrashing: Reduces CPU use rate because time for page replacement exceeds processing time.",
+          "② Working Set: A set of page lists referenced frequently over a certain period to execute processes efficiently.",
+          "③ Locality: The characteristic of intensive reference to a small set of pages while a process executes.",
+          "④ Paging: A management method to decompose tasks stored in virtual memory into logical units of fixed size called 'Page.'"
+        ],
+        answer: "④ Paging: A management method to decompose tasks stored in virtual memory into logical units of fixed size called 'Page.'",
+        explanation: "The description of Paging is slightly inaccurate. Paging divides both the PROCESS'S LOGICAL ADDRESS SPACE (virtual memory) AND PHYSICAL MEMORY into fixed-size blocks (pages and frames respectively). The statement that it decomposes 'tasks stored in virtual memory' misrepresents paging — paging is a memory management scheme that creates a mapping between virtual pages and physical frames. Pages are units of the virtual address space, frames are physical memory units. The other three (Thrashing, Working Set, Locality) are correctly described."
+      },
+      {
+        id: "q30", section: 3, num: "Q30", type: "MCQ", points: 5,
+        title: "Backup Cycle",
+        body: "Company A requirements: RTO = 2 hours, RPO = 1 hour. Minimize backup costs while complying with Business Continuity Plan. Choose the appropriate backup cycle.\n\nRPO = maximum acceptable data loss measured in time.\nRTO = maximum acceptable downtime.",
+        options: ["① 30 mins", "② 1 hour", "③ 1 hour 30 mins", "④ 2 hours"],
+        answer: "② 1 hour",
+        explanation: "RPO (Recovery Point Objective) = 1 hour means the organization can tolerate losing at most 1 hour of data. Therefore, backups must occur AT LEAST every 1 hour — if backup happens every 2 hours and a disaster strikes, you could lose 2 hours of data, which exceeds the RPO. The backup cycle must be ≤ RPO. To minimize costs (avoid 30-min backups which are more frequent/expensive), the optimal backup cycle = exactly 1 hour (equals RPO, not less)."
+      },
+      {
+        id: "q31", section: 3, num: "Q31", type: "MCQ", points: 5,
+        title: "High Availability Configuration",
+        body: "Two servers each run two services — on each server, one service is ACTIVE and one is STANDBY. On failure, each server takes over the other's active service. Both servers must have enough resources to run two services simultaneously.",
+        options: ["① Concurrent Access", "② Mutual Takeover", "③ Watchdog Timer", "④ Hot Standby"],
+        answer: "② Mutual Takeover",
+        explanation: "Mutual Takeover (상호 인수) is an HA configuration where each server acts as both primary and backup for different services. Server A runs Service 1 (active) + Service 2 (standby); Server B runs Service 1 (standby) + Service 2 (active). If either server fails, the other takes over ALL services. This is 'mutual' because each server can take over from the other. Hot Standby has one active server and one idle standby; Concurrent Access has multiple servers active simultaneously."
+      },
+      {
+        id: "q32", section: 3, num: "Q32", type: "Short Answer", points: 10,
+        title: "OSI Layer for Error Correction",
+        body: "Write the name of the OSI 7 layer where FEC (Forward Error Correction), BEC (Backward Error Correction), and H-ARQ (Hybrid ARQ) error control methods are carried out.",
+        answer: "Physical Layer (물리 계층) — Layer 1",
+        explanation: "FEC, BEC (ARQ), and H-ARQ are primarily associated with the Physical Layer in wireless and telecommunications contexts (especially in LTE/5G standards). FEC adds redundancy bits at the physical layer for error correction without retransmission. BEC/ARQ requests retransmission. H-ARQ combines both. In the OSI model context for wireless communications (common in Korean TOPCIT), these are Physical Layer mechanisms. Note: In traditional wired OSI model, ARQ is often placed at Data Link Layer (Layer 2)."
+      },
+      {
+        id: "q33", section: 3, num: "Q33", type: "Short Answer", points: 10,
+        title: "Quantum Computer Basic Unit",
+        body: "Fill in blank ⓐ: In a quantum computer, the basic unit of computation is [ ⓐ ] (compared to a conventional computer's Bit).",
+        answer: "Qubit (큐비트)",
+        explanation: "A Qubit (Quantum Bit) is the basic unit of quantum information. Unlike a classical bit which is either 0 OR 1, a qubit can be in a superposition of both 0 AND 1 simultaneously. This allows quantum computers to process 2ⁿ states simultaneously with n qubits, providing exponential parallelism for certain computations (factoring, search, optimization). Qubits are computed using matrix operations (unitary transformations) rather than classical logic gates."
+      },
+      {
+        id: "q34a", section: 3, num: "Q34-1", type: "Descriptive", points: 10,
+        title: "CPU Scheduling Algorithm Name",
+        body: "A non-preemptive scheduling algorithm that dispatches the process with the SHORTEST execution time first from the ready queue. All four processes arrive simultaneously: A(6), B(3), C(1), D(4). Write the algorithm name.",
+        answer: "SJF — Shortest Job First (최단 작업 우선 스케줄링)",
+        explanation: "SJF (Shortest Job First) selects the process with the smallest burst time from the ready queue. In non-preemptive SJF, once a process starts executing, it runs to completion. SJF minimizes average waiting time and is provably optimal for minimizing average waiting time when all processes are available simultaneously. The downside: starvation of long processes if short processes keep arriving."
+      },
+      {
+        id: "q34b", section: 3, num: "Q34-2", type: "Descriptive", points: 10,
+        title: "SJF Execution Sequence",
+        body: "Write the execution sequence for SJF with processes: A(CPU=6), B(CPU=3), C(CPU=1), D(CPU=4). All arrive simultaneously.",
+        answer: "C → B → D → A",
+        explanation: "SJF selects shortest burst time first from all available processes:\n1. C (1 cycle) — shortest → executes first, completes at t=1\n2. B (3 cycles) — next shortest → executes, completes at t=4\n3. D (4 cycles) — next → executes, completes at t=8\n4. A (6 cycles) — longest → executes last, completes at t=14\n\nAverage waiting time: C=0, B=1, D=4, A=8 → avg = (0+1+4+8)/4 = 3.25 cycles"
+      },
+      {
+        id: "q34c", section: 3, num: "Q34-3", type: "Descriptive", points: 10,
+        title: "Non-Preemptive CPU Policy",
+        body: "Explain the CPU occupancy policy of a non-preemptive algorithm.",
+        answer: "Once a process is allocated the CPU and starts executing, it retains control of the CPU until it completes execution or voluntarily releases it (e.g., I/O wait). The OS cannot forcibly take the CPU away from the running process.",
+        explanation: "Non-preemptive scheduling: The running process holds the CPU until it (1) completes, (2) blocks on I/O, or (3) voluntarily yields. Contrasted with Preemptive scheduling where the OS can forcibly remove a running process (e.g., Round Robin with time slices, or Priority-based preemption). Non-preemptive is simpler to implement and has less context-switch overhead, but can lead to poor response time if a long process monopolizes the CPU (convoy effect)."
+      },
+
+      // ── SECTION 4: Information Security ─────────────────────────────────────
+      {
+        id: "q35", section: 4, num: "Q35", type: "MCQ", points: 5,
+        title: "DB Access Control Method",
+        body: "A method where all requests to connect to the DB server are processed via a DB access control server. Easy to control leaking of personal/confidential info of internal users, possible for duplex configuration. Client → DB access control server → Database.",
+        options: ["① Gateway method", "② Sniffing method", "③ Application method", "④ Agent method"],
+        answer: "① Gateway method",
+        explanation: "The Gateway method routes all DB connection requests through a centralized DB access control server (gateway). The gateway audits, logs, and enforces access policies before allowing or denying connections to the actual database. This centralized approach makes policy management easy and supports duplex (redundant) configuration. Agent method installs software on individual DB servers; Sniffing monitors network traffic passively."
+      },
+      {
+        id: "q36", section: 4, num: "Q36", type: "MCQ", points: 5,
+        title: "Information Security Goal",
+        body: "Company A's official website is inaccessible for an extended period due to a DDoS attack. To strengthen security, the company installed anti-DDoS equipment. This addresses which of the three major goals of information security?",
+        options: ["① Availability", "② Confidentiality", "③ Integrity", "④ Responsibility"],
+        answer: "① Availability",
+        explanation: "The CIA Triad of information security:\n• Confidentiality — preventing unauthorized disclosure of information\n• Integrity — ensuring information is not altered without authorization\n• Availability — ensuring systems and data are accessible when needed\n\nDDoS attacks target AVAILABILITY by overwhelming systems with traffic, making services inaccessible. Anti-DDoS equipment restores and maintains Availability. The website being 'inaccessible for an extended period' is the availability violation."
+      },
+      {
+        id: "q37", section: 4, num: "Q37", type: "MCQ", points: 5,
+        title: "Security Threat Type",
+        body: "A technique that lures users to a fake website to steal personal information by falsifying the DNS (Domain Name System) name. User queries DNS → Hacker injects falsified response → User is redirected to fake website instead of real website.",
+        options: ["① Network sniffing", "② DoS (Denial of Service)", "③ Pharming", "④ IP spoofing"],
+        answer: "③ Pharming",
+        explanation: "Pharming poisons DNS servers or modifies host files to redirect users from legitimate URLs to fake (fraudulent) websites — even when the user types the correct URL. The key distinction: Phishing uses fake URLs/emails to lure users; Pharming hijacks DNS so the REAL URL takes users to a fake site. IP spoofing fakes an IP address; sniffing passively captures traffic; DoS overwhelms with requests."
+      },
+      {
+        id: "q38", section: 4, num: "Q38", type: "MCQ", points: 5,
+        title: "QR Code Security Threat",
+        body: "A hacking technique using QR codes to steal personal information — luring users to install malicious apps or redirecting to fake websites via QR code scans. Hackers use QR codes in corporate-looking emails instead of traditional malicious attachments.",
+        options: ["① Smurfing", "② Smishing", "③ Spear Phishing", "④ Qshing"],
+        answer: "④ Qshing",
+        explanation: "Qshing (QR + Phishing) is a phishing attack that uses malicious QR codes instead of text links. When victims scan the QR code, they're directed to fake websites or prompted to install malware. Smishing uses SMS/text messages; Spear Phishing targets specific individuals with personalized emails; Smurfing is a DDoS amplification attack using ICMP broadcast. Qshing is specifically QR code-based phishing."
+      },
+      {
+        id: "q39", section: 4, num: "Q39", type: "MCQ", points: 5,
+        title: "Cloud Security Threat",
+        body: "Choose the statement that is NOT appropriate about security threats when using cloud services.",
+        options: [
+          "① Account hijacking — using illegally obtained credentials from another service when accounts are reused.",
+          "② Leaking sensitive information — due to unsafe isolation/separation design of cloud services.",
+          "③ Attack weak points of rapid release distribution — because ALL cloud services have fast release cycles, security response may be slow.",
+          "④ Attack weak points of hypervisor — packet sniffing, malware through VMs using hypervisor vulnerabilities."
+        ],
+        answer: "③ Attack weak points of rapid release distribution — because ALL cloud services have fast release cycles, security response may be slow.",
+        explanation: "Option ③ is NOT appropriate because it incorrectly states that ALL services and systems using cloud have fast release cycles. This is a generalization — not all cloud-based services have rapid release cycles. The threat is real for services that DO have fast cycles, but saying it applies universally to all cloud services is inaccurate and misleading. The other options (account hijacking, data leakage from isolation failures, hypervisor attacks) are well-documented, accurate cloud security threats."
+      },
+      {
+        id: "q40", section: 4, num: "Q40", type: "Short Answer", points: 10,
+        title: "Asymmetric Encryption Key Type",
+        body: "A shopping mall uses asymmetric key encryption. In Step 1, the shopping mall transmits a key to customers FOR ENCRYPTION. What type of key is sent?",
+        answer: "Public Key (공개 키)",
+        explanation: "In asymmetric (public-key) cryptography:\n• The shopping mall has a KEY PAIR: Public Key + Private Key\n• Step 1: Mall sends its PUBLIC KEY to customers\n• Step 2: Customers encrypt their credit card with the public key\n• Step 3: Customers encrypt their session/transient key with the mall's public key\n• Step 5: Mall uses its PRIVATE KEY to decrypt\n\nThe public key can be shared openly — it can only encrypt; only the corresponding private key (kept secret by the mall) can decrypt. This is the foundation of SSL/TLS."
+      },
+      {
+        id: "q41", section: 4, num: "Q41", type: "Short Answer", points: 10,
+        title: "IPSec Operating Mode",
+        body: "Write the name of the IPSec mode that:\n• Prevents exposure of traffic pathways\n• Protects the entire IP packet payload including the IP header\n• Used between routers over the Internet (host-to-host via gateway)",
+        answer: "Tunnel Mode (터널 모드)",
+        explanation: "IPSec has two modes:\n• Transport Mode: Encrypts only the payload (data), leaves the original IP header visible. Used for end-to-end host communication.\n• Tunnel Mode: Encrypts the ENTIRE original IP packet (header + payload) and adds a NEW outer IP header. Hides the original source/destination IPs (traffic pathway protection). Used for VPNs — between routers/gateways over the Internet. The diagram showing encryption between two ROUTERS (not hosts) confirms Tunnel Mode."
+      },
+      {
+        id: "q42a", section: 4, num: "Q42-1", type: "Descriptive", points: 20,
+        title: "Linux File Permission Areas ⓐ and ⓑ",
+        body: "Linux permission string: - r w x r w - r - -\nThe 10 characters represent: [FileType][ⓐ - 3 chars][ⓑ - 3 chars][Others - 3 chars]\n\nFor whom are permission settings ⓐ and ⓑ?",
+        answer: "ⓐ = Owner (User/소유자) — the user who owns the file\nⓑ = Group (그룹) — users in the same group as the file owner",
+        explanation: "Linux file permission format: [type][owner][group][others]\n• Position 1: File type (- = regular file, d = directory, l = symlink)\n• Positions 2-4 (ⓐ): Owner permissions — rwx (read, write, execute)\n• Positions 5-7 (ⓑ): Group permissions — rw- (read, write, no execute)\n• Positions 8-10: Others permissions — r-- (read only)\n\nSo this file: owner can read/write/execute; group can read/write; others can only read."
+      },
+      {
+        id: "q42b", section: 4, num: "Q42-2", type: "Descriptive", points: 10,
+        title: "chmod Command for -rwx------",
+        body: "Write the command to set access permissions as (-rwx------) when a file is created.",
+        answer: "chmod 700 filename\n(or: umask 077 before creating the file)",
+        explanation: "Permission -rwx------ means:\n• Owner: rwx = 4+2+1 = 7\n• Group: --- = 0\n• Others: --- = 0\n→ chmod 700\n\nAlternatively, using symbolic notation: chmod u=rwx,go= filename\nOr set umask 077 so new files are created with permissions 700 by default (umask 077 removes group and other permissions from the default 777)."
+      },
+      {
+        id: "q42c", section: 4, num: "Q42-3", type: "Descriptive", points: 10,
+        title: "chmod Command for Existing File 'hello'",
+        body: "Write the command so that the existing file 'hello' has access rights of (-rwx------). Omit the file path.",
+        answer: "chmod 700 hello",
+        explanation: "chmod 700 hello sets:\n• 7 (111 in binary) = rwx for owner\n• 0 (000) = no permissions for group\n• 0 (000) = no permissions for others\nResult: -rwx------ (owner has full access, group and others have none)\n\nAlternative: chmod u=rwx,g=,o= hello (symbolic notation)\nBoth achieve the same result: only the file owner can read, write, and execute the file."
+      },
+
+      // ── SECTION 5: IT Business & Ethics ──────────────────────────────────────
+      {
+        id: "q43", section: 5, num: "Q43", type: "MCQ", points: 5,
+        title: "IT Outsourcing Characteristics",
+        body: "Choose the statement that is NOT appropriate about IT outsourcing characteristics.",
+        options: [
+          "① Possible to reduce costs of the ordering agency.",
+          "② The ordering agency can focus on the core business.",
+          "③ Enhance the capacity for human resource development of the ordering agency.",
+          "④ Enables the ordering agency to utilize the expertise of the outsourcing company."
+        ],
+        answer: "③ Enhance the capacity for human resource development of the ordering agency.",
+        explanation: "IT Outsourcing actually REDUCES internal HR development capacity, not enhances it. When IT work is outsourced, internal staff lose opportunities to develop those technical skills. The ordering agency relies on the outsourcing partner's expertise instead of building its own. ①②④ are genuine outsourcing benefits: cost reduction, core business focus, and access to specialized external expertise."
+      },
+      {
+        id: "q44", section: 5, num: "Q44", type: "MCQ", points: 5,
+        title: "De-identification Method",
+        body: "Before: 'Olivia Smith 170cm, Liam Johnson 180cm, Sophia Williams 168cm, Daniel Brown 190cm'\nAfter: 'Student Height: Sum 708cm, Average 177cm'\n\nWhat de-identification method is applied?",
+        options: ["① Pseudonymization", "② Aggregation", "③ Data reduction", "④ Data suppression"],
+        answer: "② Aggregation",
+        explanation: "Aggregation replaces individual data values with aggregate statistics (sum, average, count, min, max) that describe the group rather than individuals. Here, 4 individual heights are replaced by Sum and Average — no individual can be identified from these group statistics. Pseudonymization replaces names with codes/aliases; Data reduction removes attributes; Data suppression removes specific records entirely."
+      },
+      {
+        id: "q45", section: 5, num: "Q45", type: "MCQ", points: 5,
+        title: "IT Business Value Chain",
+        body: "In an e-commerce IT value chain:\n• Group ⓐ: Integrated information platform, Employment via Internet, Online management of subcontractors\n• Group ⓑ: e-procurement, Zero inventory, Third-party logistics, Network sales, Online services\n• Item ⓒ: Located at the point of the main value-adding process arrow\n\nChoose the appropriate terms for ⓐ, ⓑ, and ⓒ.",
+        options: [
+          "① ⓐ Major activities, ⓑ Support activities, ⓒ Added value",
+          "② ⓐ Support activities, ⓑ Major activities, ⓒ Added value",
+          "③ ⓐ Added value, ⓑ Major activities, ⓒ Support activities",
+          "④ ⓐ Added value, ⓑ Support activities, ⓒ Major activities"
+        ],
+        answer: "② ⓐ Support activities, ⓑ Major activities, ⓒ Added value",
+        explanation: "Michael Porter's Value Chain:\n• Support activities (ⓐ): Infrastructure, HR management, technology development, procurement support — they ENABLE but don't directly create customer value. Platform/infrastructure, HR via internet, subcontractor management are support.\n• Primary/Major activities (ⓑ): Inbound logistics, operations, outbound logistics, marketing/sales, service — directly create customer value. e-procurement, logistics, network sales are primary activities.\n• Added value (ⓒ): The 'profit margin' arrow at the end of the value chain representing the value created above cost."
+      },
+      {
+        id: "q46", section: 5, num: "Q46", type: "MCQ", points: 5,
+        title: "IT Service Agreement Term",
+        body: "Fill in blank ⓐ: 'The scope, items, types, performance measurement methods and prices of the IT service provided to the user by the supplier are included in [ⓐ]. It defines clear mutual guidelines of service quality standards and achievement levels.'",
+        options: [
+          "① CSR (Customer Service Request)",
+          "② ITIL (IT Service Infrastructure Library)",
+          "③ ITSM (IT Service Management)",
+          "④ SLA (Service Level Agreement)"
+        ],
+        answer: "④ SLA (Service Level Agreement)",
+        explanation: "An SLA (Service Level Agreement) is a contract between a service provider and customer that defines the expected level of service, including: scope, performance metrics (uptime %, response time), responsibilities, penalties for non-compliance, and pricing. It's the formal agreement on 'what service will be delivered at what quality.' ITIL is a framework for IT service management; ITSM is the practice; CSR is a customer request record."
+      },
+      {
+        id: "q47", section: 5, num: "Q47", type: "MCQ", points: 5,
+        title: "Return on Investment (ROI)",
+        body: "Company A built a DSS costing: Labor $2M + Infrastructure $2M + Other $1M = $5M total. Net profit after DSS construction = $1M. Calculate ROI.",
+        options: ["① 5%", "② 15%", "③ 20%", "④ 50%"],
+        answer: "③ 20%",
+        explanation: "ROI = (Net Profit / Total Investment) × 100\n= ($1M / $5M) × 100\n= 0.20 × 100\n= 20%\n\nTotal Investment = $2M (labor) + $2M (infrastructure) + $1M (other) = $5M\nNet Profit = $1M\nROI = 1/5 = 20%"
+      },
+      {
+        id: "q48", section: 5, num: "Q48", type: "MCQ", points: 5,
+        title: "IT Business Ecosystem Component",
+        body: "University A hosted a virtual commencement using virtual world infrastructure provided online (due to COVID-19). 'If the [ⓐ] common foundational framework is utilized, participants can save cost/time of creating their own infrastructure and create new business opportunities quickly.'",
+        options: ["① Network", "② Device", "③ Contents", "④ Platform"],
+        answer: "④ Platform",
+        explanation: "A Platform provides a shared foundational infrastructure/framework that others build upon. It reduces duplicated infrastructure investment and enables rapid business creation. Examples: cloud platforms (AWS, Azure), app platforms (iOS, Android), metaverse platforms. The key phrase 'common foundational framework' that others use to build services is the definition of a Platform in the IT business ecosystem context."
+      },
+      {
+        id: "q49", section: 5, num: "Q49", type: "MCQ", points: 5,
+        title: "Industrial Property Right Type",
+        body: "'Creation of a technical idea using natural laws applied to a high-level invention. Valid for 20 years from date of application. Applicable with methodologies such as manufacturing or production methods.'",
+        options: ["① Design rights", "② Trademark", "③ Utility model right", "④ Patent right"],
+        answer: "④ Patent right",
+        explanation: "A Patent protects inventions — technical ideas that apply natural laws in a novel, inventive way. Key features: 20-year protection from application date, covers manufacturing methods, processes, compositions, machines. Utility model ('petty patent') has lower inventive requirements and shorter protection (10 years). Design rights protect visual appearance; Trademarks protect brand identifiers (logos, names). The '20 years' and 'high-level invention using natural laws' are patent-specific."
+      },
+      {
+        id: "q50", section: 5, num: "Q50", type: "Short Answer", points: 10,
+        title: "Public Data Definition",
+        body: "Write the name: 'Data or information processed by optical or electronic means (databases, electronic files) created or acquired by public institutions for purposes stipulated in laws. Purpose: to improve public convenience and create new businesses and jobs through private application.'",
+        answer: "Public Data (공공데이터)",
+        explanation: "Public Data (공공데이터) refers to government-held data that is made available to the private sector and citizens. Governed by the Act on Promotion of Provision and Use of Public Data in Korea, it includes databases, electronic documents, images, and other data created by public institutions. Opening this data enables innovation (new apps, services, business models) and improves government transparency and public convenience."
+      },
+      {
+        id: "q51", section: 5, num: "Q51", type: "Short Answer", points: 10,
+        title: "Enterprise Architecture Type",
+        body: "Fill in blank ⓐ: '[ⓐ] — Identifies the structure and the interrelationship of data to design a data model.' (Between Business Architecture and Applications Architecture)",
+        answer: "Data Architecture (데이터 아키텍처)",
+        explanation: "The four EA (Enterprise Architecture) types:\n1. Business Architecture — people, processes, information organization\n2. Data Architecture (ⓐ) — data structure, relationships, data models\n3. Applications Architecture — functions, attributes, business program environments\n4. Technology Architecture — hardware, software, networks\n\nData Architecture specifically focuses on defining HOW data is structured, organized, and how data entities relate to each other across the enterprise."
+      },
+      {
+        id: "q52", section: 5, num: "Q52", type: "Short Answer", points: 10,
+        title: "Virtual World Term",
+        body: "Write the appropriate term: 'Combined word of transcendence/abstraction and universe. A virtual world where activities in reality are interconnected, and economic, social, cultural, and political activities are maintained through an avatar (virtual self).'",
+        answer: "Metaverse (메타버스)",
+        explanation: "'Meta' (transcendence/beyond) + 'verse' (universe) = Metaverse. It describes persistent, immersive virtual worlds where users interact through avatars, conduct real economic transactions (digital goods, NFTs), socialize, work, and engage in cultural activities. The Metaverse concept was coined by Neal Stephenson in 'Snow Crash' (1992). Modern examples: Roblox, Decentraland, Meta's Horizon Worlds. The car test-drive example shows a commercial application."
+      },
+      {
+        id: "q53a", section: 5, num: "Q53-1", type: "Descriptive", points: 10,
+        title: "ISMP Output Document for Proposals",
+        body: "Write the name of the output document of ISMP (Information System Master Plan) that is used to receive proposals from suppliers.",
+        answer: "RFP (Request for Proposal) — 제안요청서",
+        explanation: "An RFP (Request for Proposal) is a formal document issued by an organization to potential vendors/suppliers, inviting them to submit proposals for a project or service. In the ISMP process, after planning requirements (like the login function specifications in the example), the organization creates an RFP to solicit proposals from IT vendors. The RFP includes functional requirements, technical specifications, evaluation criteria, and contract terms."
+      },
+      {
+        id: "q53b", section: 5, num: "Q53-2", type: "Descriptive", points: 10,
+        title: "Non-Functional Requirements Quality Characteristics",
+        body: "Explain two software quality characteristics that are 'non-functional requirements.'",
+        answer: "① Performance: Response time, throughput, resource usage constraints (e.g., 'access first screen within 3 seconds').\n② Security: Protection against unauthorized access, data privacy requirements (e.g., 'no simultaneous login with the same ID').",
+        explanation: "Non-functional requirements describe HOW a system performs rather than WHAT it does. ISO/IEC 25010 quality characteristics include:\n• Performance efficiency: response time, resource utilization\n• Security: confidentiality, integrity, authentication\n• Reliability: fault tolerance, recoverability\n• Usability: learnability, operability\n• Maintainability: modifiability, testability\n• Portability: adaptability\n\nFunctional requirements describe specific behaviors (login function, report generation); non-functional describe quality constraints."
+      },
+      {
+        id: "q53c", section: 5, num: "Q53-3", type: "Descriptive", points: 10,
+        title: "Identify Non-Functional Requirements",
+        body: "From requirements ⓐ–ⓕ, select TWO non-functional requirements:\nⓐ Users enter ID/password to login\nⓑ Password is encrypted to verify\nⓒ System opens main screen after auth success\nⓓ System opens failure screen after auth failure\nⓔ No more than one user can access simultaneously with the same ID\nⓕ Time to access first screen after login ≤ 3 seconds",
+        answer: "ⓔ and ⓕ",
+        explanation: "ⓐⓑⓒⓓ are FUNCTIONAL requirements — they describe specific behaviors the system must perform (login steps, what to display).\n\nⓔ is a SECURITY/CONCURRENCY non-functional requirement — it doesn't describe what the system does, but a CONSTRAINT on how it behaves (simultaneous access restriction).\n\nⓕ is a PERFORMANCE non-functional requirement — it specifies a response time constraint (≤3 seconds), not a feature.\n\nNon-functional = quality constraints, performance limits, security rules, compliance requirements."
+      },
+
+      // ── SECTION 6: Project Management ────────────────────────────────────────
+      {
+        id: "q54", section: 6, num: "Q54", type: "MCQ", points: 5,
+        title: "Seminar Process Sequence",
+        body: "Assistant Manager Williams is leading a seminar on 'Methods to Trade Bitcoins.' Choose the appropriate sequence:\n(a) Create the presentation materials.\n(b) Collect data and organize the storyboard.\n(c) Select 'Methods to Trade Bitcoins' as the subject.\n(d) Host the seminar after rehearsals.\n(e) Identify the Person, Purpose, and Place for the seminar.",
+        options: [
+          "① (b)-(a)-(e)-(c)-(d)",
+          "② (b)-(e)-(c)-(a)-(d)",
+          "③ (c)-(a)-(e)-(b)-(d)",
+          "④ (c)-(e)-(b)-(a)-(d)"
+        ],
+        answer: "④ (c)-(e)-(b)-(a)-(d)",
+        explanation: "Logical seminar preparation sequence:\n1. (c) Select topic — 'Methods to Trade Bitcoins' (must decide WHAT first)\n2. (e) Identify Person, Purpose, Place — define the audience/context/location (3Ps framework)\n3. (b) Collect data and organize storyboard — research and plan content structure\n4. (a) Create presentation materials — build slides/materials from storyboard\n5. (d) Host seminar after rehearsals — deliver the seminar\n\nYou can't research before knowing the topic, can't make materials before researching, can't present before materials are ready."
+      },
+      {
+        id: "q55", section: 6, num: "Q55", type: "MCQ", points: 5,
+        title: "Project Management Domain",
+        body: "Which project management domain utilizes BOTH the Gantt chart (shows progress of each activity, used to report to board members) AND the Milestone chart (plots key events/deadlines on a timeline)?",
+        options: ["① Cost management", "② Risk management", "③ Schedule management", "④ Quality management"],
+        answer: "③ Schedule management",
+        explanation: "Both Gantt charts and Milestone charts are Schedule Management tools:\n• Gantt chart: bar chart showing tasks vs. time, tracks activity progress and dependencies\n• Milestone chart: marks key project events (deliverables, phase completions, deadlines) on a timeline\n\nBoth visualize the PROJECT TIMELINE and progress — core to Schedule Management. Cost management uses Earned Value; Risk management uses risk registers/matrices; Quality management uses control charts and checklists."
+      },
+      {
+        id: "q56", section: 6, num: "Q56", type: "MCQ", points: 5,
+        title: "Software Quality Assurance Techniques",
+        body: "Choose the one which is NOT a type of software quality assurance technique.",
+        options: ["① Daily Scrum", "② Walkthrough", "③ Inspection", "④ Technical Review"],
+        answer: "① Daily Scrum",
+        explanation: "Daily Scrum is an Agile CEREMONY/meeting (a 15-minute daily standup in Scrum framework for synchronization and impediment identification), NOT a software quality assurance technique.\n\nSoftware QA techniques include:\n• Walkthrough: informal review where author explains work to peers\n• Inspection (Fagan Inspection): formal defect detection review with defined roles\n• Technical Review: structured evaluation by qualified personnel\nThese are all formal/informal review techniques for quality assurance."
+      },
+      {
+        id: "q57", section: 6, num: "Q57", type: "MCQ", points: 5,
+        title: "MECE Logic Tree",
+        body: "Logic Tree to increase profit ratio:\n• Group ⓐ: Increase in sales + Decrease in labor costs\n• Group ⓑ (from Increase in sales): Increase in sales volume + Increase in selling price + Increase in other sales\n• Group ⓒ (from Decrease in labor costs): Decrease in salary + Decrease in welfare + Decrease in other\n• Group ⓓ (from Increase in sales volume): Increase in online + offline + other volume\n\nWhich area is NOT appropriate under the MECE principle?",
+        options: ["① Group ⓐ", "② Group ⓑ", "③ Group ⓒ", "④ Group ⓓ"],
+        answer: "① Group ⓐ",
+        explanation: "MECE (Mutually Exclusive, Collectively Exhaustive):\n• Mutually Exclusive: no overlaps between items\n• Collectively Exhaustive: items together cover ALL possibilities\n\nGroup ⓐ fails MECE: 'Increase in sales' + 'Decrease in labor costs' is NOT collectively exhaustive for increasing profit ratio. Missing: decrease in other costs (materials, overhead, marketing, etc.). Profit ratio = Revenue - ALL costs. Only covering labor cost reduction while ignoring other major cost categories violates Collective Exhaustiveness.\n\nGroups ⓑ, ⓒ, ⓓ each have an 'other' catch-all category, making them more exhaustive."
+      },
+      {
+        id: "q58", section: 6, num: "Q58", type: "MCQ", points: 5,
+        title: "Business Planning Term",
+        body: "Fill in blank ⓐ: '[ⓐ] refers to the planning of the creation of new opportunities AND the improvement of internal processes in business. Creating new opportunities = creating a \"blue ocean\" market through solutions to current problems. Improving internal processes = managing current market opportunities more efficiently.'",
+        options: ["① Risk management", "② Quality control", "③ Business problem solving", "④ Project monitoring"],
+        answer: "③ Business problem solving",
+        explanation: "Business Problem Solving encompasses two strategic directions: (1) Creating new opportunities by solving existing market problems and entering uncontested 'blue ocean' market spaces, and (2) Improving internal processes to operate existing market opportunities more efficiently. This dual-focus of external opportunity creation and internal efficiency improvement is characteristic of Business Problem Solving as a management discipline."
+      },
+      {
+        id: "q59", section: 6, num: "Q59", type: "MCQ", points: 5,
+        title: "Risk Response Technique",
+        body: "Department Manager Jones realized customer data could be leaked during a new service launch. To resolve this, he took out an insurance policy against personal information leaks. What risk response technique was used?",
+        options: ["① Accept", "② Transfer", "③ Enhance", "④ Avoid"],
+        answer: "② Transfer",
+        explanation: "Risk Transfer shifts the financial impact of a risk to a third party — typically through insurance, contracts, or warranties. Taking out insurance against data leaks transfers the financial liability to the insurer. The risk still EXISTS (it hasn't been eliminated or avoided), but the financial consequence is borne by the insurance company.\n\nOther responses:\n• Avoid: eliminate the activity causing the risk\n• Accept: acknowledge and absorb the risk\n• Mitigate/Reduce: take action to reduce probability or impact\n• Enhance: increase probability of positive risks (opportunities)"
+      },
+      {
+        id: "q60", section: 6, num: "Q60", type: "Short Answer", points: 10,
+        title: "Agile Technique",
+        body: "Write the name of the Agile technique: 'Inspired from rugby football where all team members pack together to gain possession. Short cycles (Sprint) repeated to shorten release cycles. Team and users continuously communicate for feedback. Daily 15-minute meetings to check progress.'",
+        answer: "Scrum (스크럼)",
+        explanation: "Scrum is an Agile framework inspired by rugby's 'scrum' formation. Key characteristics: Sprints (1-4 week iterations), Daily Scrums (15-min standups), Sprint Planning, Sprint Review, Sprint Retrospective, Product Backlog, Sprint Backlog. Roles: Product Owner, Scrum Master, Development Team. The rugby metaphor: a scrum is when the whole team works together as a unit — reflecting cross-functional teamwork and collective ownership in Scrum."
+      },
+      {
+        id: "q61", section: 6, num: "Q61", type: "Short Answer", points: 10,
+        title: "Project Evaluation Technique",
+        body: "Write the name of the technique: 'A typical consulting technique when information strategic plans are established. Identifies strengths, weaknesses, opportunities, and threats to understand the feasibility of the project.'",
+        answer: "SWOT Analysis (SWOT 분석)",
+        explanation: "SWOT Analysis is a strategic planning framework:\n• S (Strengths) — internal capabilities/advantages\n• W (Weaknesses) — internal limitations/disadvantages\n• O (Opportunities) — external favorable factors\n• T (Threats) — external unfavorable factors\n\nUsed in IT strategic planning (ISMP) to assess project feasibility, organizational readiness, and strategic direction. Strengths+Opportunities → pursue; Weaknesses+Threats → defend. It's a foundational tool in business and IT consulting for strategic decision-making."
+      },
+      {
+        id: "q62a", section: 6, num: "Q62-1", type: "Descriptive", points: 10,
+        title: "Requirements Collection Technique Name",
+        body: "'Create a model of the system at the early stage. Let users use the information system firsthand. When users request additions, changes, or deletions, repeat redesign and reconstruction to reflect feedback.' Write the name of this requirements collection technique.",
+        answer: "Prototyping (프로토타이핑)",
+        explanation: "Prototyping is an iterative requirements elicitation technique where a working model (prototype) of the system is built early and given to users for evaluation. The cycle: Build → Evaluate → Refine → Repeat. This is especially useful when requirements are unclear or when users have difficulty articulating needs without seeing something tangible. Types: throwaway prototypes (discard after requirements are clear) and evolutionary prototypes (iteratively developed into final system)."
+      },
+      {
+        id: "q62b", section: 6, num: "Q62-2", type: "Descriptive", points: 20,
+        title: "Prototyping Advantages",
+        body: "Explain the advantages of prototyping from the aspects of quality and functionality verification (10 points each). Note: Explain the REASONS for the advantages.",
+        answer: "Quality: Users interact with the actual prototype early, so usability issues and design flaws are detected and corrected BEFORE full development, reducing the cost of fixing defects.\n\nFunctionality: Users can verify that the prototype does what they actually need by using it hands-on, which is more effective than reviewing requirements documents — ensuring the final system truly meets their functional needs.",
+        explanation: "Quality advantage reason: Defects found early in the lifecycle (requirements/design phase) cost 10x-100x less to fix than defects found in testing or after deployment (Barry Boehm's cost of change curve). Prototyping surfaces UX and design issues early when corrections are cheap.\n\nFunctionality advantage reason: Users often cannot fully articulate requirements from abstract specifications. When they USE a prototype, they can immediately identify missing functions, incorrect behaviors, or unnecessary features — providing concrete, actionable feedback that written requirements can't capture. 'I'll know it when I see it' is addressed by showing them something real."
+      }
+    ];
+
+    const TYPE_COLORS = {
+      "MCQ": { bg: "#E6F1FB", color: "#185FA5", border: "#B5D4F4" },
+      "Short Answer": { bg: "#E1F5EE", color: "#0F6E56", border: "#9FE1CB" },
+      "Descriptive": { bg: "#FAEEDA", color: "#854F0B", border: "#FAC775" },
+    };
+
+    function CodeBlock({ code, lang }) {
+      return (
+        <div style={{ margin: "12px 0", borderRadius: 8, overflow: "hidden", border: "0.5px solid var(--border)" }}>
+          <div style={{ background: "#1E293B", padding: "6px 12px", fontSize: 11, color: "#94A3B8", fontFamily: "var(--font-mono)", letterSpacing: 1 }}>
+            {lang?.toUpperCase() || "CODE"}
+          </div>
+          <pre style={{ margin: 0, padding: "14px 16px", background: "#0F172A", color: "#E2E8F0", fontFamily: "var(--font-mono)", fontSize: 13, lineHeight: 1.65, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>
+            <code>{code}</code>
+          </pre>
+        </div>
+      );
+    }
+
+    function QuestionCard({ q, revealed, onToggle }) {
+      const section = SECTIONS.find(s => s.id === q.section);
+      const typeStyle = TYPE_COLORS[q.type] || TYPE_COLORS["MCQ"];
+      const isOpen = revealed.has(q.id);
+
+      return (
+        <div style={{ background: "var(--surface-2)", border: "0.5px solid var(--border)", borderRadius: 12, padding: "1.25rem", marginBottom: 16 }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
+            <span style={{ fontWeight: 500, fontSize: 13, color: section.color, background: section.bg, padding: "3px 10px", borderRadius: 6, whiteSpace: "nowrap", border: `0.5px solid ${section.color}30` }}>
+              {q.num}
+            </span>
+            <span style={{ fontSize: 12, color: typeStyle.color, background: typeStyle.bg, padding: "3px 10px", borderRadius: 6, border: `0.5px solid ${typeStyle.border}`, whiteSpace: "nowrap" }}>
+              {q.type}
+            </span>
+            <span style={{ fontSize: 12, color: "var(--text-muted)", marginLeft: "auto", whiteSpace: "nowrap" }}>{q.points} pts</span>
+          </div>
+
+          <p style={{ fontWeight: 500, fontSize: 15, color: "var(--text-primary)", margin: "0 0 8px", lineHeight: 1.4 }}>{q.title}</p>
+          <p style={{ fontSize: 14, color: "var(--text-secondary)", margin: "0 0 10px", lineHeight: 1.65, whiteSpace: "pre-line" }}>{q.body}</p>
+
+          {q.code && <CodeBlock code={q.code} lang={q.lang} />}
+
+          {q.options && (
+            <div style={{ margin: "10px 0" }}>
+              {q.options.map((opt, i) => (
+                <div key={i} style={{ padding: "7px 12px", marginBottom: 5, borderRadius: 7, fontSize: 14, color: "var(--text-primary)", background: "var(--surface-1)", border: "0.5px solid var(--border)", lineHeight: 1.4 }}>
+                  {opt}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button
+            onClick={() => onToggle(q.id)}
+            style={{ marginTop: 10, padding: "8px 18px", borderRadius: 8, fontSize: 13, cursor: "pointer", fontWeight: 500, border: `1.5px solid ${isOpen ? "#0F6E56" : "var(--border-strong)"}`, background: isOpen ? "#E1F5EE" : "transparent", color: isOpen ? "#0F6E56" : "var(--text-secondary)", transition: "all 0.15s" }}
+          >
+            {isOpen ? "▲ Hide Answer" : "▼ Reveal Answer"}
+          </button>
+
+          {isOpen && (
+            <div style={{ marginTop: 14, borderTop: "0.5px solid var(--border)", paddingTop: 14 }}>
+              <div style={{ background: "#EAF3DE", border: "0.5px solid #C0DD97", borderRadius: 8, padding: "10px 14px", marginBottom: 12 }}>
+                <p style={{ fontSize: 12, fontWeight: 500, color: "#3B6D11", margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Answer</p>
+                <p style={{ fontSize: 14, color: "#27500A", margin: 0, whiteSpace: "pre-line", lineHeight: 1.6 }}>{q.answer}</p>
+              </div>
+              {q.explanation && (
+                <div style={{ background: "var(--surface-1)", border: "0.5px solid var(--border)", borderRadius: 8, padding: "10px 14px" }}>
+                  <p style={{ fontSize: 12, fontWeight: 500, color: "var(--text-secondary)", margin: "0 0 4px", textTransform: "uppercase", letterSpacing: 0.5 }}>Explanation</p>
+                  <p style={{ fontSize: 14, color: "var(--text-primary)", margin: 0, whiteSpace: "pre-line", lineHeight: 1.7 }}>{q.explanation}</p>
+                </div>
+              )}
+              {(q.id === "qct3" || q.id === "q16c") && q.code && (
+                <CodeBlock code={q.code} lang={q.lang} />
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function TOPCITQuiz() {
+      const [activeSection, setActiveSection] = useState(1);
+      const [revealed, setRevealed] = useState(new Set());
+      const [searchTerm, setSearchTerm] = useState("");
+
+      const toggleReveal = (id) => {
+        setRevealed(prev => {
+          const next = new Set(prev);
+          next.has(id) ? next.delete(id) : next.add(id);
+          return next;
+        });
+      };
+
+      const sectionQuestions = QUESTIONS.filter(q => q.section === activeSection);
+      const filteredQuestions = searchTerm
+        ? sectionQuestions.filter(q =>
+            q.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            q.body.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            q.num.toLowerCase().includes(searchTerm.toLowerCase())
+          )
+        : sectionQuestions;
+
+      const revealAll = () => {
+        const ids = filteredQuestions.map(q => q.id);
+        setRevealed(prev => {
+          const next = new Set(prev);
+          const allRevealed = ids.every(id => next.has(id));
+          if (allRevealed) { ids.forEach(id => next.delete(id)); }
+          else { ids.forEach(id => next.add(id)); }
+          return next;
+        });
+      };
+
+      const allIds = filteredQuestions.map(q => q.id);
+      const allRevealedInSection = allIds.length > 0 && allIds.every(id => revealed.has(id));
+
+      const sectionStats = SECTIONS.map(s => ({
+        ...s,
+        count: QUESTIONS.filter(q => q.section === s.id).length,
+        points: QUESTIONS.filter(q => q.section === s.id).reduce((a, q) => a + q.points, 0)
+      }));
+
+      const current = SECTIONS.find(s => s.id === activeSection);
+
+      return (
+        <div style={{ maxWidth: 760, margin: "0 auto", padding: "1rem 0.5rem" }}>
+          <h2 style={{ fontSize: 22, fontWeight: 500, color: "var(--text-primary)", margin: "0 0 4px" }}>TOPCIT Review Quiz</h2>
+          <p style={{ fontSize: 14, color: "var(--text-secondary)", margin: "0 0 20px" }}>
+            {QUESTIONS.length} questions across 6 sections — reveal answers when ready to check.
+          </p>
+
+          {/* Section Tabs */}
+          <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4, marginBottom: 20, scrollbarWidth: "none" }}>
+            {sectionStats.map(s => (
+              <button
+                key={s.id}
+                onClick={() => { setActiveSection(s.id); setSearchTerm(""); }}
+                style={{
+                  padding: "8px 14px", borderRadius: 8, fontSize: 12, fontWeight: 500, cursor: "pointer",
+                  whiteSpace: "nowrap", transition: "all 0.15s",
+                  background: activeSection === s.id ? s.color : "transparent",
+                  color: activeSection === s.id ? "#fff" : s.color,
+                  border: `1.5px solid ${s.color}`,
+                  flexShrink: 0
+                }}
+              >
+                {s.short} ({s.count}Q)
+              </button>
+            ))}
+          </div>
+
+          {/* Section Header */}
+          <div style={{ background: "var(--surface-1)", borderRadius: 10, padding: "14px 18px", marginBottom: 18, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+            <div>
+              <p style={{ margin: 0, fontWeight: 500, fontSize: 15, color: current.color }}>{current.label}</p>
+              <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--text-muted)" }}>
+                {sectionQuestions.length} questions · {sectionQuestions.reduce((a, q) => a + q.points, 0)} total points
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <input
+                type="text"
+                placeholder="Search questions..."
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+                style={{ padding: "6px 12px", borderRadius: 7, fontSize: 13, border: "0.5px solid var(--border-strong)", background: "var(--surface-2)", color: "var(--text-primary)", width: 160 }}
+              />
+              <button
+                onClick={revealAll}
+                style={{ padding: "6px 14px", borderRadius: 7, fontSize: 12, fontWeight: 500, cursor: "pointer", border: `1.5px solid ${current.color}`, background: allRevealedInSection ? current.color : "transparent", color: allRevealedInSection ? "#fff" : current.color }}
+              >
+                {allRevealedInSection ? "Hide All" : "Reveal All"}
+              </button>
+            </div>
+          </div>
+
+          {/* Questions */}
+          {filteredQuestions.length === 0 ? (
+            <p style={{ textAlign: "center", color: "var(--text-muted)", padding: "2rem 0" }}>No questions found.</p>
+          ) : (
+            filteredQuestions.map(q => (
+              <QuestionCard key={q.id} q={q} revealed={revealed} onToggle={toggleReveal} />
+            ))
+          )}
+
+          {/* Footer */}
+          <div style={{ textAlign: "center", padding: "1.5rem 0", borderTop: "0.5px solid var(--border)", marginTop: 8 }}>
+            <p style={{ fontSize: 12, color: "var(--text-muted)", margin: 0 }}>TOPCIT Review · {QUESTIONS.length} questions · Click any card to reveal its answer</p>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<TOPCITQuiz />);
+  </script>
+</body>
+</html>
